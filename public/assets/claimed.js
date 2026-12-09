@@ -1,6 +1,6 @@
 /* 已领取页 */
 (function () {
-  const { api, iconHTML, escapeHtml, deadlineText, toast, ICONS } = window.App;
+  const { api, iconHTML, escapeHtml, deadlineText, toast, ICONS, t, lang } = window.App;
 
   const listEl = document.getElementById('list');
   const countEl = document.getElementById('month-count');
@@ -27,11 +27,11 @@
     });
     countEl.textContent = monthCount;
     hintEl.textContent = monthCount === 0
-      ? '这个月还没有记录，去今日空投看看吧'
-      : `本月共记录 ${monthCount} 条，累计 ${items.length} 条`;
+      ? t('claimed.none')
+      : t('claimed.some', { n: monthCount, total: items.length });
 
     if (!items.length) {
-      listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.inbox}</span>还没有领取记录<br><a href="/" style="color:var(--blue);font-weight:700">去今日空投</a></div>`;
+      listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.inbox}</span>${t('claimed.empty')}<br><a href="/" style="color:var(--blue);font-weight:700">${t('claimed.go')}</a></div>`;
       return;
     }
 
@@ -43,10 +43,10 @@
         <div class="card-head">
           ${iconHTML(item)}
           <div class="card-body">
-            <h3 class="card-title">${escapeHtml(item.title)} <span class="claimed-pill">${ICONS.check}<span>已领</span></span></h3>
+            <h3 class="card-title">${escapeHtml(lang() === 'en' && item.titleEn ? item.titleEn : item.title)} <span class="claimed-pill">${ICONS.check}<span>已领</span></span></h3>
             <div class="meta-row">
-              <span class="reward"><small>预估</small> ${escapeHtml(item.reward)}</span>
-              <span class="deadline">${item.expired ? '已结束' : escapeHtml(deadlineText(item.deadline))}</span>
+              <span class="reward"><small>${t('tag.est')}</small> ${escapeHtml(item.reward)}</span>
+              <span class="deadline">${item.expired ? t('deadline.done') : escapeHtml(deadlineText(item.deadline))}</span>
             </div>
           </div>
         </div>
@@ -67,7 +67,7 @@
     api('/api/bootstrap')
       .then(render)
       .catch((e) => {
-        listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>加载失败：${escapeHtml(e.message)}</div>`;
+        listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>${t('common.fail')}: ${escapeHtml(e.message)}</div>`;
       });
   }
 

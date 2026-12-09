@@ -748,6 +748,7 @@
 
     $('f-id').value = item ? item.id : '';
     $('f-title').value = item ? item.title : '';
+    if ($('f-title-en')) $('f-title-en').value = item ? (item.titleEn || '') : '';
     $('f-reward').value = item ? item.reward : '';
     $('f-tag').value = item ? item.tag : '可直接领';
     $('f-deadline').value = item ? (item.deadline || '').slice(0, 16) : defaultDeadline();
@@ -850,6 +851,7 @@
   $('save-btn').addEventListener('click', async () => {
     const payload = {
       title: $('f-title').value.trim(),
+      titleEn: ($('f-title-en') || {}).value ? $('f-title-en').value.trim() : '',
       icon: currentIcon,
       reward: $('f-reward').value.trim(),
       tag: $('f-tag').value,

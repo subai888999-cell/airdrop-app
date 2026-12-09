@@ -1,6 +1,6 @@
 /* 详情页 */
 (function () {
-  const { api, iconHTML, escapeHtml, deadlineText, deadlineShort, toast, ICONS, copyText } = window.App;
+  const { api, iconHTML, escapeHtml, deadlineText, deadlineShort, toast, ICONS, copyText, t, lang } = window.App;
 
   const id = new URLSearchParams(location.search).get('id');
   const wrapEl = document.getElementById('detail');
@@ -23,7 +23,7 @@
   document.getElementById('share-btn').addEventListener('click', async () => {
     try {
       if (navigator.share) await navigator.share({ title: document.title, url: location.href });
-      else { await copyText(location.href); toast('链接已复制'); }
+      else { await copyText(location.href); toast(t('common.linkCopied')); }
     } catch (e) { /* 取消 */ }
   });
 
@@ -42,8 +42,8 @@
     try {
       const t = await navigator.clipboard.readText();
       if (t) { addrInput.value = t.trim(); validate(); }
-      else toast('剪贴板是空的');
-    } catch (e) { toast('无法读取剪贴板，请手动粘贴'); }
+      else toast(t('common.clipEmpty'));
+    } catch (e) { toast(t('common.clipFail')); }
   });
 
   async function loadChains() {
@@ -52,7 +52,7 @@
       chains = r.chains;
       renderChains();
     } catch (e) {
-      chainGrid.innerHTML = '<div class="sheet-err show">网络列表加载失败</div>';
+      chainGrid.innerHTML = '<div class="sheet-err show">' + t('common.netFail') + '</div>';
     }
   }
 
@@ -74,7 +74,7 @@
 
   function currentHint() {
     const c = chains.find((x) => x.key === pickedChain);
-    return c ? c.hint : '先选一个网络';
+    return c ? c.hint : t('sheet.pickFirst');
   }
 
   // 前端先做一遍格式校验，规则和服务端一致
@@ -91,7 +91,7 @@
   function validate() {
     const v = addrInput.value.trim();
     if (!pickedChain) {
-      addrHint.textContent = '先选一个网络';
+      addrHint.textContent = t('sheet.pickFirst');
       addrHint.className = 'sheet-hint';
       return false;
     }
@@ -101,11 +101,11 @@
       return false;
     }
     if (!RES[pickedChain] || !RES[pickedChain].test(v)) {
-      addrHint.textContent = '格式不对，' + currentHint();
+      addrHint.textContent = t('sheet.bad', { hint: currentHint() });
       addrHint.className = 'sheet-hint bad';
       return false;
     }
-    addrHint.textContent = '地址格式正确';
+    addrHint.textContent = t('sheet.ok');
     addrHint.className = 'sheet-hint ok';
     return true;
   }
@@ -114,20 +114,20 @@
 
   submitBtn.addEventListener('click', async () => {
     errBox.classList.remove('show');
-    if (!pickedChain) { errBox.textContent = '请先选择收款网络'; errBox.classList.add('show'); return; }
+    if (!pickedChain) { errBox.textContent = t('sheet.needNet'); errBox.classList.add('show'); return; }
     const address = addrInput.value.trim();
-    if (!address) { errBox.textContent = '请填写钱包地址'; errBox.classList.add('show'); return; }
+    if (!address) { errBox.textContent = t('sheet.needAddr'); errBox.classList.add('show'); return; }
     if (!validate()) { errBox.textContent = '地址格式不对，' + currentHint(); errBox.classList.add('show'); return; }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = '提交中…';
+    submitBtn.textContent = t('sheet.submitting');
     try {
       const r = await api('/api/claim-request', {
         method: 'POST',
         body: JSON.stringify({ airdropId: item.id, chain: pickedChain, address }),
       });
       closeSheet();
-      toast(r.duplicate ? '这条已经提交过了' : '提交成功，24 小时内到账');
+      toast(r.duplicate ? t('sheet.duplicated') : t('sheet.submitted'));
       item.myRequest = r.request;
       item.claimed = true;
       render(item);
@@ -136,16 +136,16 @@
       errBox.classList.add('show');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = '确认领取';
+      submitBtn.textContent = t('sheet.confirm');
     }
   });
 
   // ---------------------------------------------------------------- 渲染
   function requestCard(req) {
     const map = {
-      pending: { text: '处理中 · 预计 24 小时内到账', cls: 'pending' },
-      paid: { text: '已到账', cls: 'paid' },
-      rejected: { text: '已驳回 · 联系客服', cls: 'rejected' },
+      pending: { text: t('detail.pending'), cls: 'pending' },
+      paid: { text: t('detail.paid'), cls: 'paid' },
+      rejected: { text: t('detail.rejected'), cls: 'rejected' },
     };
     const s = map[req.status] || map.pending;
     return `
@@ -154,9 +154,9 @@
           <span class="req-icon">${req.status === 'paid' ? ICONS.check : req.status === 'rejected' ? ICONS.alert : ICONS.hourglass}</span>
           <span class="req-title">${escapeHtml(s.text)}</span>
         </div>
-        <div class="req-row"><span>收款网络</span><b>${escapeHtml(req.chainLabel || req.chain)}</b></div>
-        <div class="req-row"><span>收款地址</span><b class="mono">${escapeHtml(req.address)}</b></div>
-        <div class="req-row"><span>提交时间</span><b>${escapeHtml((req.createdAt || '').slice(0, 16).replace('T', ' '))}</b></div>
+        <div class="req-row"><span>${t('detail.net')}</span><b>${escapeHtml(req.chainLabel || req.chain)}</b></div>
+        <div class="req-row"><span>${t('detail.addr')}</span><b class="mono">${escapeHtml(req.address)}</b></div>
+        <div class="req-row"><span>${t('detail.time')}</span><b>${escapeHtml((req.createdAt || '').slice(0, 16).replace('T', ' '))}</b></div>
         ${req.note ? `<div class="req-note">${escapeHtml(req.note)}</div>` : ''}
       </div>`;
   }
@@ -172,8 +172,8 @@
       <div class="project-card">
         ${iconHTML(it)}
         <div style="min-width:0;flex:1">
-          <h2>${escapeHtml(it.title)}</h2>
-          <div class="reward-line"><small>预估奖励</small> ${escapeHtml(it.reward)}</div>
+          <h2>${escapeHtml(lang() === 'en' && it.titleEn ? it.titleEn : it.title)}</h2>
+          <div class="reward-line"><small>${t('tag.est')}</small> ${escapeHtml(it.reward)}</div>
         </div>
       </div>
 
@@ -181,40 +181,40 @@
 
       <div class="facts">
         <div class="fact">
-          <div class="k">预估奖励</div>
+          <div class="k">${t('detail.reward')}</div>
           <div class="v green">${escapeHtml(it.reward)}</div>
         </div>
         <div class="fact">
-          <div class="k">截止时间</div>
+          <div class="k">${t('detail.deadline')}</div>
           <div class="v ${ddlCls}">${escapeHtml(deadlineShort(it.deadline))}</div>
         </div>
         <div class="fact">
-          <div class="k">成本</div>
+          <div class="k">${t('detail.networkFee')}</div>
           <div class="v">${escapeHtml(it.cost || '0 Gas')}</div>
         </div>
       </div>
 
       ${hasReq ? requestCard(it.myRequest) : `
       <div class="howto">
-        <div class="howto-title">领取说明</div>
-        <div class="howto-row"><i>1</i><span>选择收款网络，填写对应的钱包地址</span></div>
-        <div class="howto-row"><i>2</i><span>提交后由项目方统一发放，预计 <b>24 小时内到账</b></span></div>
-        <div class="howto-row"><i>3</i><span>网络和地址必须匹配，填错无法退回</span></div>
+        <div class="howto-title">${t('detail.howto')}</div>
+        <div class="howto-row"><i>1</i><span>${t('detail.howto1')}</span></div>
+        <div class="howto-row"><i>2</i><span>${t('detail.howto2')}</span></div>
+        <div class="howto-row"><i>3</i><span>${t('detail.howto3')}</span></div>
       </div>`}
 
       <div class="actions">
         ${it.expired
-          ? `<button class="btn btn-expired" disabled>已过截止时间</button>`
+          ? `<button class="btn btn-expired" disabled>${t('detail.expired')}</button>`
           : hasReq
-            ? `<button class="btn btn-done" id="claim-btn">${ICONS.check}<span>已提交领取</span></button>`
-            : `<button class="btn btn-primary" id="claim-btn"><span>立即领取</span>${ICONS.arrow}</button>`}
+            ? `<button class="btn btn-done" id="claim-btn">${ICONS.check}<span>${t('detail.submitted')}</span></button>`
+            : `<button class="btn btn-primary" id="claim-btn"><span>${t('detail.claim')}</span>${ICONS.arrow}</button>`}
       </div>
     `;
 
     const btn = document.getElementById('claim-btn');
     if (btn && !it.expired) {
       btn.addEventListener('click', () => {
-        if (hasReq) { toast('已提交，等待到账'); return; }
+        if (hasReq) { toast(t('sheet.pendingToast')); return; }
         openSheet();
       });
     }

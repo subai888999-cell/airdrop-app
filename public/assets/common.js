@@ -67,6 +67,8 @@
       'tag.expired': '已过期',
       'tag.claimed': '已领取',
       'tag.pin': '置顶',
+      'tag.instant': '可直接领',
+      'tag.task': '3分钟任务',
       'tag.est': '预估',
       'deadline.done': '已结束',
       'deadline.tonight': '截止今晚 {t}',
@@ -159,6 +161,34 @@
       'common.alert': '安全提示',
       'common.safety': '空投由项目方发放，本 App 仅提供信息，不保管资产，切勿透露助记词。',
       'common.retry': '重试',
+      'common.loading': '加载中…',
+      'common.fail': '加载失败',
+      'common.refresh': '刷新中…',
+      'common.linkCopied': '链接已复制',
+      'common.copyFailed': '复制失败',
+      'common.clipEmpty': '剪贴板是空的',
+      'common.clipFail': '无法读取剪贴板，请手动粘贴',
+      'common.netFail': '网络列表加载失败',
+      'auth.registerOk': '注册成功',
+      'auth.loginOk': '登录成功',
+      'auth.busy': '请稍候…',
+      'auth.usernameHint': '用户名 4-20 位，字母 + 数字；密码至少 8 位',
+      'auth.loginHint': '用你的用户名和密码登录',
+      'auth.username': '用户名',
+      'auth.password': '密码',
+      'auth.usernamePh': '字母 + 数字，4-20 位',
+      'auth.passwordPh': '至少 8 位，字母 + 数字',
+      'auth.needLogin': '请先登录',
+      'my.tapToCopy': '一键复制',
+      'my.countUnit': '条',
+      'my.noLink': '链接暂未设置',
+      'my.loggedOut': '已退出',
+      'my.shareOnToast': '已开通提前 1 小时推送',
+      'sheet.duplicated': '这条已经提交过了',
+      'sheet.submitted': '提交成功，24 小时内到账',
+      'sheet.pendingToast': '已提交，等待到账',
+      'my.pushNote': '关于推送',
+      'my.pushNoteBody': '注册并分享一次后，每天 08:00 收到「明日空投预告」；没分享的注册用户，每天 09:00 收到「今日空投」。',
     },
     en: {
       'nav.home': 'Home',
@@ -166,7 +196,7 @@
       'nav.claimed': 'Claimed',
       'nav.my': 'Me',
 
-      'home.title': 'Today\\u2019s Airdrops',
+      'home.title': 'Today\'s Airdrops',
       'home.banner': '{n} available today, up to ${v}',
       'home.bannerShort': '{n} available today',
       'home.empty': 'No airdrops available today',
@@ -177,6 +207,8 @@
       'tag.expired': 'Expired',
       'tag.claimed': 'Claimed',
       'tag.pin': 'Pinned',
+      'tag.instant': 'Instant',
+      'tag.task': '3-min task',
       'tag.est': 'Est.',
       'deadline.done': 'Ended',
       'deadline.tonight': 'Ends tonight {t}',
@@ -222,7 +254,7 @@
       'my.copy': 'Copy',
       'my.copied': 'Copied',
       'my.shareDo': 'Share & unlock early push',
-      'my.shareHintOn': 'You get tomorrow\\u2019s airdrops at 08:00 every day.',
+      'my.shareHintOn': 'You get tomorrow\'s airdrops at 08:00 every day.',
       'my.shareHintOff': 'Share this link to unlock 1-hour-early push at 08:00.',
       'my.pushOn': 'Early push on',
       'my.pushOff': 'Early push off',
@@ -230,7 +262,7 @@
       'my.pushSetting': 'Push schedule',
       'my.pushDaily': 'Daily at {t}',
       'my.pushTomorrow': 'Tomorrow preview',
-      'my.pushToday': 'Today\\u2019s airdrops',
+      'my.pushToday': 'Today\'s airdrops',
       'my.nextPush': 'Next push {t}',
       'my.lang': 'Language / 语言',
 
@@ -269,6 +301,34 @@
       'common.alert': 'Safety',
       'common.safety': 'Airdrops are distributed by the projects. This app only provides information, never holds assets, and never asks for your seed phrase.',
       'common.retry': 'Retry',
+      'common.loading': 'Loading…',
+      'common.fail': 'Failed',
+      'common.refresh': 'Refreshing…',
+      'common.linkCopied': 'Link copied',
+      'common.copyFailed': 'Copy failed',
+      'common.clipEmpty': 'Clipboard is empty',
+      'common.clipFail': 'Cannot read clipboard, please paste manually',
+      'common.netFail': 'Failed to load networks',
+      'auth.registerOk': 'Signed up',
+      'auth.loginOk': 'Signed in',
+      'auth.busy': 'Please wait…',
+      'auth.usernameHint': 'Username 4-20 chars (letters + numbers); password 8+ chars',
+      'auth.loginHint': 'Sign in with your username and password',
+      'auth.username': 'Username',
+      'auth.password': 'Password',
+      'auth.usernamePh': 'Letters + numbers, 4-20',
+      'auth.passwordPh': 'At least 8 chars, letters + numbers',
+      'auth.needLogin': 'Please sign in first',
+      'my.tapToCopy': 'Copy',
+      'my.countUnit': '',
+      'my.noLink': 'No link yet',
+      'my.loggedOut': 'Signed out',
+      'my.shareOnToast': 'Early push unlocked',
+      'sheet.duplicated': 'Already submitted',
+      'sheet.submitted': 'Submitted, arrives within 24h',
+      'sheet.pendingToast': 'Submitted, awaiting transfer',
+      'my.pushNote': 'About push',
+      'my.pushNoteBody': 'Share once to get tomorrow\'s airdrops at 08:00. Without sharing, you get today\'s list at 09:00.',
     },
   };
 
@@ -483,18 +543,18 @@
   }
 
   function deadlineText(deadline) {
-    const t = parseDeadline(deadline);
-    if (!t) return '长期有效';
+    const d = parseDeadline(deadline);
+    if (!d) return t('deadline.long');
     const now = Date.now();
-    const diff = t.getTime() - now;
-    if (diff <= 0) return '已过期';
+    const diff = d.getTime() - now;
+    if (diff <= 0) return t('tag.expired');
     const dayStart = new Date();
     dayStart.setHours(0, 0, 0, 0);
     const todayEnd = dayStart.getTime() + 86400000;
-    if (t.getTime() <= todayEnd) return '截止今晚 ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
+    if (d.getTime() <= todayEnd) return t('deadline.tonight', { t: pad(d.getHours()) + ':' + pad(d.getMinutes()) });
     const days = Math.ceil(diff / 86400000);
-    if (days <= 7) return `剩余 ${days} 天`;
-    return `${t.getMonth() + 1}月${t.getDate()}日截止`;
+    if (days <= 7) return t('deadline.days', { n: days });
+    return t('deadline.date', { m: d.getMonth() + 1, d: d.getDate() });
   }
 
   function deadlineFull(deadline) {

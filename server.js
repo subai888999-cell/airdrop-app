@@ -197,7 +197,8 @@ function isExpired(a) {
 function decorate(a, claimedIds) {
   const expired = isExpired(a);
   return {
-    id: a.id, title: a.title, icon: a.icon || '', reward: a.reward || '',
+    id: a.id, title: a.title, titleEn: a.titleEn || '',
+    icon: a.icon || '', reward: a.reward || '',
     tag: a.tag || '可直接领', deadline: a.deadline || '', intro: a.intro || '',
     cost: a.cost || '', steps: Array.isArray(a.steps) ? a.steps : [],
     link: a.link || '', pinned: !!a.pinned, hidden: !!a.hidden,
@@ -277,6 +278,7 @@ function normalizePayload(body, prev) {
   if (deadline && deadline.length === 16) deadline += deadline.includes('T') ? '' : 'T00:00';
   return {
     title: String(pick('title', '') || '').trim(),
+    titleEn: String(pick('titleEn', '') || '').trim().slice(0, 40),
     icon: String(pick('icon', '') || ''),
     reward: String(pick('reward', '') || '').trim(),
     tag: String(pick('tag', '可直接领') || '可直接领').trim(),

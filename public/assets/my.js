@@ -28,11 +28,11 @@
   function openModal(m) {
     mode = m;
     document.querySelectorAll('.modal-tab').forEach((b) => b.classList.toggle('active', b.dataset.mode === m));
-    modalTitle.textContent = m === 'register' ? '注册' : '登录';
+    modalTitle.textContent = m === 'register' ? t('my.register') : t('my.login');
     modalSub.textContent = m === 'register'
-      ? '用户名 4-20 位，字母 + 数字；密码至少 8 位'
-      : '用你的用户名和密码登录';
-    modalSubmit.textContent = m === 'register' ? '注册' : '登录';
+      ? t('auth.usernameHint')
+      : t('auth.loginHint');
+    modalSubmit.textContent = m === 'register' ? t('my.register') : t('my.login');
     modalErr.classList.remove('show');
     inPwd.value = '';
     modal.classList.add('open');
@@ -55,7 +55,7 @@
     const password = inPwd.value;
     modalErr.classList.remove('show');
     modalSubmit.disabled = true;
-    modalSubmit.textContent = '请稍候…';
+    modalSubmit.textContent = t('auth.busy');
 
     try {
       const path = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
@@ -64,14 +64,14 @@
       // 把匿名期间的领取记录并到账户
       try { await api('/api/claimed/merge', { method: 'POST', body: '{}' }); } catch (e) { /* 忽略 */ }
       closeModal();
-      toast(mode === 'register' ? '注册成功' : '登录成功');
+      toast(mode === 'register' ? t('auth.registerOk') : t('auth.loginOk'));
       await load();
     } catch (e) {
       modalErr.textContent = e.message;
       modalErr.classList.add('show');
     } finally {
       modalSubmit.disabled = false;
-      modalSubmit.textContent = mode === 'register' ? '注册' : '登录';
+      modalSubmit.textContent = mode === 'register' ? t('my.register') : t('my.login');
     }
   }
 
@@ -80,11 +80,11 @@
     return `
       <div class="auth-hero">
         <div class="auth-avatar">${ICONS.user}</div>
-        <h2>还没有账号</h2>
-        <p>注册后可以分享链接，提前收到空投信息</p>
+        <h2>${t('my.noAccount')}</h2>
+        <p>${t('my.hint')}</p>
         <div class="auth-actions">
-          <button class="btn btn-primary" id="go-register">注册</button>
-          <button class="btn btn-secondary" id="go-login">登录</button>
+          <button class="btn btn-primary" id="go-register">${t('my.register')}</button>
+          <button class="btn btn-secondary" id="go-login">${t('my.login')}</button>
         </div>
       </div>
       ${linkBoxHTML()}
@@ -100,7 +100,7 @@
         <div class="link-box-block">
           <div class="link-box-label">${escapeHtml(label)}</div>
           <div class="link-box empty-link">
-            <span class="link-text">链接暂未设置</span>
+            <span class="link-text">${t('my.noLink')}</span>
           </div>
         </div>`;
     }
@@ -109,7 +109,7 @@
         <div class="link-box-label">${escapeHtml(label)}</div>
         <div class="link-box">
           <span class="link-text" id="link-text">${escapeHtml(link)}</span>
-          <button class="copy-btn" id="copy-link">一键复制</button>
+          <button class="copy-btn" id="copy-link">${t('my.copy')}</button>
         </div>
       </div>`;
   }
@@ -117,7 +117,7 @@
   function visitNoteHTML() {
     return `
       <div class="my-note">
-        <b>关于推送</b><br>
+        
         注册并分享一次后，每天 <b>08:00</b> 收到「明日空投预告」；<br>
         没分享的注册用户，每天 <b>09:00</b> 收到「今日空投」。
       </div>`;
@@ -133,46 +133,46 @@
         <div class="user-avatar">${escapeHtml((u.username || '?').slice(0, 2).toUpperCase())}</div>
         <div class="user-info">
           <div class="user-name">${escapeHtml(u.username)}</div>
-          <div class="user-meta">注册于 ${escapeHtml((u.createdAt || '').slice(0, 10))}</div>
+          <div class="user-meta">${t('my.regAt', { t: escapeHtml((u.createdAt || '').slice(0, 10)) })}</div>
         </div>
         <div class="user-badge ${u.pushEarly ? 'on' : ''}">
-          ${u.pushEarly ? '提前推送已开通' : '未开通提前推送'}
+          ${u.pushEarly ? t('my.pushOn') : t('my.pushOff')}
         </div>
       </div>
 
       <a class="my-row" href="/claimed">
         <span class="my-row-icon">${ICONS.check}</span>
-        <span class="my-row-text">我的已领取</span>
-        <span class="my-row-value" id="claimed-count">${state.claimedCount} 条</span>
+        <span class="my-row-text">${t('my.claimed')}</span>
+        <span class="my-row-value" id="claimed-count">${state.claimedCount}${t('my.countUnit')}</span>
         <span class="my-row-arrow">${ICONS.right}</span>
       </a>
 
       <div class="share-block">
         <div class="share-title">
-          <span>我的专属分享链接</span>
-          ${u.shared ? '<span class="share-tag">已分享 · 8:00 推送</span>' : '<span class="share-tag off">分享后 8:00 推送</span>'}
+          <span>${t('my.shareTitle')}</span>
+          ${u.shared ? `<span class="share-tag">${t('my.shareOn')}</span>` : `<span class="share-tag off">${t('my.shareOff')}</span>`}
         </div>
         <div class="link-box">
           <span class="link-text" id="share-text">${escapeHtml(shareLink)}</span>
-          <button class="copy-btn" id="copy-share">一键复制</button>
+          <button class="copy-btn" id="copy-share">${t('my.copy')}</button>
         </div>
         <div class="share-hint">
           ${u.shared
-            ? `你已开通提前 1 小时推送，每天 08:00 收到明日空投预告。`
-            : `把这条链接分享出去，就能开通「提前 1 小时」权限，每天 08:00 收到明日预告。`}
+            ? t('my.shareHintOn')
+            : t('my.shareHintOff')}
         </div>
-        ${u.shared ? '' : '<button class="btn btn-primary" id="do-share" style="margin-top:10px">分享并开通提前推送</button>'}
+        ${u.shared ? '' : `<button class="btn btn-primary" id="do-share" style="margin-top:10px">${t('my.shareDo')}</button>`}
       </div>
 
       ${linkBoxHTML()}
 
       <div class="my-note">
-        <b>当前推送设置</b><br>
-        每天 <b>${u.pushEarly ? '08:00（明日预告）' : '09:00（今日空投）'}</b>
-        · 下次推送 ${escapeHtml(fmtNext(state.push && state.push.nextPushAt))}
+        <b>${t('my.pushSetting')}</b><br>
+        ${t('my.pushDaily', { t: u.pushEarly ? '08:00 (' + t('my.pushTomorrow') + ')' : '09:00 (' + t('my.pushToday') + ')' })}</b>
+        · ${t('my.nextPush', { t: escapeHtml(fmtNext(state.push && state.push.nextPushAt)) })}
       </div>
 
-      <button class="my-logout" id="do-logout">退出登录</button>
+      <button class="my-logout" id="do-logout">${t('my.logout')}</button>
     `;
   }
 
@@ -195,14 +195,14 @@
     const cl = document.getElementById('copy-link');
     if (cl) cl.addEventListener('click', async () => {
       const ok = await copyText(state.settings.myPageLink);
-      toast(ok ? '链接已复制' : '复制失败，请手动选中');
+      toast(ok ? t('common.linkCopied') : t('common.copyFailed'));
       if (ok) { cl.textContent = '已复制'; setTimeout(() => { cl.textContent = '一键复制'; }, 1500); }
     });
 
     const cs = document.getElementById('copy-share');
     if (cs) cs.addEventListener('click', async () => {
       const ok = await copyText(location.origin + '/s/' + state.user.shareCode);
-      toast(ok ? '分享链接已复制' : '复制失败');
+      toast(ok ? t('common.linkCopied') : t('common.copyFailed'));
       if (ok) { cs.textContent = '已复制'; setTimeout(() => { cs.textContent = '一键复制'; }, 1500); }
     });
 
@@ -213,7 +213,7 @@
     if (lo) lo.addEventListener('click', async () => {
       try { await api('/api/auth/logout', { method: 'POST', body: '{}' }); } catch (e) { /* 忽略 */ }
       logout();
-      toast('已退出');
+      toast(t('my.loggedOut'));
       await load();
     });
   }
@@ -234,7 +234,7 @@
       const r = await api('/api/auth/share', { method: 'POST', body: '{}' });
       setAuth(token(), r.user);
       state.user = r.user;
-      toast('已开通提前 1 小时推送');
+      toast(t('my.shareOnToast'));
       await load();
     } catch (e) {
       toast('开通失败：' + e.message);

@@ -42,7 +42,7 @@
     return `
       <a class="news-card" href="${escapeHtml(it.link)}" target="_blank" rel="noopener noreferrer" data-id="${escapeHtml(it.id)}">
         <div class="news-top">
-          <span class="news-src" style="background:${escapeHtml(it.color || '#2f6bf5')}">${escapeHtml(it.source)}</span>
+          <span class="news-src" style="background:${escapeHtml(it.color || `#2f6bf5`)}">${escapeHtml(it.source)}</span>
           <span class="news-time">${escapeHtml(relTime(it.time))}</span>
         </div>
         <div class="news-body">
@@ -84,7 +84,7 @@
       .catch((e) => {
         listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>
           ${t('news.fail')}: ${escapeHtml(e.message)}<br>
-          <small style="color:var(--ink-3)">下拉刷新重试</small></div>`;
+          <small style="color:var(--ink-3)">${t('news.pullHint')}</small></div>`;
       });
   }
 
@@ -98,7 +98,7 @@
     if (!pulling) return;
     const dy = e.changedTouches[0].clientY - startY;
     pulling = false;
-    if (dy > 70) { toast('刷新中…'); load(true); }
+    if (dy > 70) { toast(t('common.refresh')); load(true); }
   }, { passive: true });
 
   load(false);
