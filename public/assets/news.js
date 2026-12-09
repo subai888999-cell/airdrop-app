@@ -1,6 +1,6 @@
 /* 资讯页 */
 (function () {
-  const { api, escapeHtml, toast, ICONS } = window.App;
+  const { api, escapeHtml, toast, ICONS, t, lang } = window.App;
 
   const listEl = document.getElementById('list');
   const bannerEl = document.getElementById('banner-text');
@@ -16,18 +16,23 @@
   // 相对时间
   function relTime(iso) {
     if (!iso) return '';
-    const t = new Date(iso);
-    if (isNaN(t.getTime())) return '';
-    const diff = Date.now() - t.getTime();
+    const d0 = new Date(iso);
+    if (isNaN(d0.getTime())) return '';
+    const diff = Date.now() - d0.getTime();
     const min = Math.floor(diff / 60000);
-    if (min < 1) return '刚刚';
-    if (min < 60) return min + ' 分钟前';
+    if (min < 1) return t('news.justNow');
+    if (min < 60) return t('news.minsAgo', { n: min });
     const h = Math.floor(min / 60);
-    if (h < 24) return h + ' 小时前';
-    const d = Math.floor(h / 24);
-    if (d === 1) return '昨天';
-    if (d < 7) return d + ' 天前';
-    return (t.getMonth() + 1) + '-' + String(t.getDate()).padStart(2, '0');
+    if (h < 24) return t('news.hoursAgo', { n: h });
+    const dd = Math.floor(h / 24);
+    if (dd === 1) return t('news.yesterday');
+    if (dd < 7) return t('news.daysAgo', { n: dd });
+    return (d0.getMonth() + 1) + '-' + String(d0.getDate()).padStart(2, '0');
+  }
+
+  /** 中文模式优先用译文，没有就用英文原文 */
+  function titleOf(it) {
+    return lang() === 'zh' ? (it.titleZh || it.title) : it.title;
   }
 
   function cardHTML(it) {
@@ -42,12 +47,12 @@
         </div>
         <div class="news-body">
           <div class="txt">
-            <div class="news-title">${escapeHtml(it.title)}</div>
-            ${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ''}
+            <div class="news-title">${escapeHtml(titleOf(it))}</div>
+            ${lang() === 'en' && it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ''}
           </div>
           ${thumb}
         </div>
-        <div class="news-foot">${ICONS.share}<span>阅读原文</span></div>
+        <div class="news-foot">${ICONS.share}<span>${t('news.read')}</span></div>
       </a>`;
   }
 
@@ -55,30 +60,30 @@
     items = data.items || [];
 
     if (!items.length) {
-      bannerEl.textContent = '暂无资讯';
+      bannerEl.textContent = t('news.empty');
       listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.inbox}</span>
-        暂时没有抓到资讯<br><small style="color:var(--ink-3)">下拉刷新试试</small></div>`;
+        ${t('news.empty')}<br><small style="color:var(--ink-3)">${t('news.pullHint')}</small></div>`;
       return;
     }
 
     const srcNames = [...new Set(items.map((i) => i.source))];
-    bannerEl.innerHTML = `已更新 <b>${items.length}</b> 条 · ${srcNames.length} 个来源`;
+    bannerEl.innerHTML = t('news.banner', { n: '<b>' + items.length + '</b>', s: srcNames.length });
 
-    const t = data.updatedAt ? new Date(data.updatedAt) : null;
-    updatedEl.textContent = t && !isNaN(t.getTime())
-      ? `更新于 ${relTime(data.updatedAt)}`
+    const updated = data.updatedAt ? new Date(data.updatedAt) : null;
+    updatedEl.textContent = (updated && !isNaN(updated.getTime()))
+      ? t('news.updated', { t: relTime(data.updatedAt) })
       : '';
 
     listEl.innerHTML = items.map(cardHTML).join('');
   }
 
   function load(force) {
-    listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.hourglass}</span>加载中…</div>`;
+    listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.hourglass}</span>${t('news.loading')}</div>`;
     api('/api/news' + (force ? '?refresh=1' : ''))
       .then(render)
       .catch((e) => {
         listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>
-          加载失败：${escapeHtml(e.message)}<br>
+          ${t('news.fail')}: ${escapeHtml(e.message)}<br>
           <small style="color:var(--ink-3)">下拉刷新重试</small></div>`;
       });
   }

@@ -885,3 +885,23 @@ svg { display: block; }
   padding: 2px 7px; border-radius: 6px;
   background: var(--card-2); border: 1px solid var(--line);
 }
+
+/* 语言切换 */
+.lang-row {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 18px 8px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 16px; padding: 13px 15px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform .16s var(--ease), border-color .16s var(--ease);
+}
+.lang-row:active { transform: scale(.99); }
+.lang-icon { display: inline-flex; color: var(--blue); }
+.lang-icon svg { width: 17px; height: 17px; }
+.lang-text { flex: 1; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.lang-value {
+  font-size: 12.5px; font-weight: 700; color: var(--blue);
+  background: var(--blue-soft); padding: 4px 11px; border-radius: 9px;
+  border: 1px solid var(--blue-line);
+}

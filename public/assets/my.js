@@ -1,6 +1,6 @@
 /* 我的 */
 (function () {
-  const { api, escapeHtml, toast, copyText, token, currentUser, setAuth, logout, ICONS } = window.App;
+  const { api, escapeHtml, toast, copyText, token, currentUser, setAuth, logout, ICONS, lang, setLang, t } = window.App;
 
   const contentEl = document.getElementById('content');
   const modal = document.getElementById('modal');
@@ -263,6 +263,19 @@
       contentEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>加载失败：${escapeHtml(e.message)}</div>`;
     }
   }
+
+
+  // 语言切换
+  (function () {
+    const row = document.getElementById('lang-row');
+    const icon = document.getElementById('lang-icon');
+    if (icon) icon.innerHTML = ICONS.settings;
+    if (!row) return;
+    row.addEventListener('click', () => {
+      setLang(lang() === 'zh' ? 'en' : 'zh');
+      location.reload();   // 最简单可靠：整页刷新
+    });
+  })();
 
   load();
   window.addEventListener('focus', load);

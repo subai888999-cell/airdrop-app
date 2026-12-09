@@ -12,8 +12,14 @@
 <body>
 <div class="shell">
   <header class="hero" style="padding-bottom:0">
-    <h1 style="margin-top:6px">我的</h1>
+    <h1 data-i18n="my.title" style="margin-top:6px">我的</h1>
   </header>
+
+  <div class="lang-row" id="lang-row">
+    <span class="lang-icon" id="lang-icon"></span>
+    <span class="lang-text" data-i18n="my.lang">语言 / Language</span>
+    <span class="lang-value" data-lang-label>EN</span>
+  </div>
 
   <main class="list" id="content" style="padding-top:10px">
     <div class="empty"><span class="emoji">⏳</span>加载中…</div>
@@ -22,19 +28,19 @@
   <nav class="tabbar">
     <a class="tab " href="/">
       <span class="ico"></span>
-      <span>首页</span>
+      <span data-i18n="nav.home">首页</span>
     </a>
     <a class="tab " href="/news">
       <span class="ico"></span>
-      <span>资讯</span>
+      <span data-i18n="nav.news">资讯</span>
     </a>
     <a class="tab " href="/claimed">
       <span class="ico"></span>
-      <span>已领取</span>
+      <span data-i18n="nav.claimed">已领取</span>
     </a>
     <a class="tab active" href="/my">
       <span class="ico"></span>
-      <span>我的</span>
+      <span data-i18n="nav.my">我的</span>
     </a>
   </nav>
 </div>
