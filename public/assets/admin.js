@@ -219,7 +219,7 @@
             </div>
           </td>
           <td>${status}</td>
-          <td>${a.pinned ? '<span class="bd-pill blue">置顶</span>' : '<span style="color:#5b6675">—</span>'}</td>
+          <td>${a.pinned ? '<span class="bd-pill blue">置顶</span>' : '<span style="color:var(--bd-text-3)">—</span>'}</td>
           <td class="num">${escapeHtml(deadlineFull(a.deadline))}</td>
           <td class="num">${a.claimed ? '<span class="bd-pill warn">有用户领过</span>' : '—'}</td>
           <td>
@@ -266,7 +266,7 @@
       </div>
 
       <div class="bd-card">
-        <div class="head">空投数据 <span style="color:#8b949e;font-weight:400;font-size:12.5px">共 ${list.length} 条</span></div>
+        <div class="head">空投数据 <span style="color:var(--bd-text-2);font-weight:400;font-size:12.5px">共 ${list.length} 条</span></div>
         <div class="bd-table-wrap">
           <table class="bd-table">
             <thead><tr>
@@ -351,10 +351,10 @@
     const body = rows.length ? rows.map((r) => `
       <tr data-id="${r.id}">
         <td>
-          <b style="color:#fff">${escapeHtml(r.airdropTitle || '-')}</b>
-          <div style="font-size:11.5px;color:#5b6675;margin-top:2px">${escapeHtml(r.reward || '')}</div>
+          <b style="color:var(--bd-text)">${escapeHtml(r.airdropTitle || '-')}</b>
+          <div style="font-size:11.5px;color:var(--bd-text-3);margin-top:2px">${escapeHtml(r.reward || '')}</div>
         </td>
-        <td>${r.username ? escapeHtml(r.username) : '<span style="color:#5b6675">未登录用户</span>'}</td>
+        <td>${r.username ? escapeHtml(r.username) : '<span style="color:var(--bd-text-3)">未登录用户</span>'}</td>
         <td><span class="bd-pill blue">${escapeHtml(r.chainLabel || r.chain)}</span></td>
         <td class="mono">${escapeHtml(r.address)}</td>
         <td class="num">${escapeHtml((r.createdAt || '').slice(0, 19).replace('T', ' '))}</td>
@@ -373,7 +373,7 @@
       ${crumb('用户与数据', '领取申请')}
       <div class="bd-pagehead">
         <h1>领取申请</h1>
-        <span style="color:#8b949e;font-size:12.5px">待处理 ${pending} 条 · 用户提交地址后 24 小时内发放</span>
+        <span style="color:var(--bd-text-2);font-size:12.5px">待处理 ${pending} 条 · 用户提交地址后 24 小时内发放</span>
       </div>
 
       <div class="bd-card">
@@ -395,7 +395,7 @@
       </div>
 
       <div class="bd-card">
-        <div class="head">申请记录 <span style="color:#8b949e;font-weight:400;font-size:12.5px">共 ${list.length} 条</span></div>
+        <div class="head">申请记录 <span style="color:var(--bd-text-2);font-weight:400;font-size:12.5px">共 ${list.length} 条</span></div>
         <div class="bd-table-wrap">
           <table class="bd-table">
             <thead><tr>
@@ -469,7 +469,7 @@
 
     const body = rows.length ? rows.map((u) => `
       <tr data-id="${u.id}">
-        <td><b style="color:#fff">${escapeHtml(u.username)}</b></td>
+        <td><b style="color:var(--bd-text)">${escapeHtml(u.username)}</b></td>
         <td><span class="bd-pill ok">正常</span></td>
         <td class="num">${u.claimedCount}</td>
         <td>${u.shared ? '<span class="bd-pill blue">已分享</span>' : '<span class="bd-pill off">未分享</span>'}</td>
@@ -489,7 +489,7 @@
       ${crumb('用户管理', '用户列表')}
       <div class="bd-pagehead">
         <h1>用户列表</h1>
-        <span style="color:#8b949e;font-size:12.5px">密码 bcrypt 加密存储 · 用户忘记密码时在这里重置</span>
+        <span style="color:var(--bd-text-2);font-size:12.5px">密码 bcrypt 加密存储 · 用户忘记密码时在这里重置</span>
       </div>
 
       <div class="bd-card">
@@ -516,7 +516,7 @@
       </div>
 
       <div class="bd-card">
-        <div class="head">会员数据 <span style="color:#8b949e;font-weight:400;font-size:12.5px">共 ${list.length} 人</span></div>
+        <div class="head">会员数据 <span style="color:var(--bd-text-2);font-weight:400;font-size:12.5px">共 ${list.length} 人</span></div>
         <div class="bd-table-wrap">
           <table class="bd-table">
             <thead><tr>
@@ -589,7 +589,7 @@
 
     const body = rows.length ? rows.map((d) => `
       <tr data-id="${d.id}">
-        <td><b style="color:#fff">${escapeHtml(d.model || '未知')}</b></td>
+        <td><b style="color:var(--bd-text)">${escapeHtml(d.model || '未知')}</b></td>
         <td>${escapeHtml(d.os || '未知')}</td>
         <td class="mono">${escapeHtml(d.ip || '')}</td>
         <td>${escapeHtml(d.region || '未知')}</td>
@@ -604,7 +604,7 @@
       ${crumb('数据统计', '设备访问')}
       <div class="bd-pagehead">
         <h1>设备访问</h1>
-        <span style="color:#8b949e;font-size:12.5px">首次安装打开上报一次 · 只采 5 个字段</span>
+        <span style="color:var(--bd-text-2);font-size:12.5px">首次安装打开上报一次 · 只采 5 个字段</span>
       </div>
 
       <div class="bd-card">
@@ -625,7 +625,7 @@
       </div>
 
       <div class="bd-card">
-        <div class="head">设备数据 <span style="color:#8b949e;font-weight:400;font-size:12.5px">共 ${list.length} 台 · 不采集定位/通讯录/相册/设备唯一标识</span></div>
+        <div class="head">设备数据 <span style="color:var(--bd-text-2);font-weight:400;font-size:12.5px">共 ${list.length} 台 · 不采集定位/通讯录/相册/设备唯一标识</span></div>
         <div class="bd-table-wrap">
           <table class="bd-table">
             <thead><tr>
@@ -670,8 +670,8 @@
       <div class="bd-card">
         <div class="head">「我的」页面 · 通用链接框</div>
         <div style="padding:16px" class="bd-settings">
-          <div style="color:#8b949e;font-size:12.5px;line-height:1.8;margin-bottom:16px">
-            这条链接显示在 App「我的」页面，<b style="color:#c9d1d9">所有用户看到的都是同一条</b>，
+          <div style="color:var(--bd-text-2);font-size:12.5px;line-height:1.8;margin-bottom:16px">
+            这条链接显示在 App「我的」页面，<b style="color:var(--bd-text)">所有用户看到的都是同一条</b>，
             和用户的专属分享链接是两回事。改完点保存，App 上立刻同步，不用重新发版。
           </div>
 
@@ -700,12 +700,12 @@
       const label = $('s-label').value.trim() || '官方下载链接';
       const link = $('s-link').value.trim();
       $('s-preview').innerHTML = link
-        ? `<div style="color:#8b949e;margin-bottom:6px">${escapeHtml(label)}</div>`
+        ? `<div style="color:var(--bd-text-2);margin-bottom:6px">${escapeHtml(label)}</div>`
           + `<div style="display:flex;align-items:center;gap:10px">
-               <span style="flex:1;color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(link)}</span>
+               <span style="flex:1;color:var(--bd-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(link)}</span>
                <span style="background:rgba(47,124,246,.15);color:#58a6ff;padding:4px 10px;border-radius:5px;font-size:12px;font-weight:600">一键复制</span>
              </div>`
-        : '<span style="color:#5b6675">留空时，App 上显示「链接暂未设置」</span>';
+        : '<span style="color:var(--bd-text-3)">留空时，App 上显示「链接暂未设置」</span>';
     };
     drawPreview();
     $('s-label').addEventListener('input', drawPreview);

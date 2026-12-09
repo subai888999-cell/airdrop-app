@@ -6,6 +6,7 @@
 <title>空投后台</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230d1117'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>A</text></svg>">
 <link rel="stylesheet" href="/assets/admin.css">
+  <script>(function(){try{var t=localStorage.getItem("airdrop_theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 </head>
 <body class="admin-body">
 
@@ -42,6 +43,7 @@
     <header class="bd-top">
       <div class="title" id="top-title">空投列表</div>
       <div class="right">
+        <button class="bd-theme" id="theme-toggle" aria-label="切换主题"></button>
         <span><span class="dot"></span><span id="top-health">服务正常</span></span>
         <span id="top-admin">管理员 · admin</span>
         <button class="quit" id="logout-btn">退出登录</button>
