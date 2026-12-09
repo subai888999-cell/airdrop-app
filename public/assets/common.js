@@ -36,6 +36,7 @@
       + 'a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06'
       + 'a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09'
       + 'a1.65 1.65 0 0 0-1.51 1z"/>'),
+    news: SVG('<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>'),
     sun: SVG('<circle cx="12" cy="12" r="4"/>'
       + '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
     moon: SVG('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
@@ -267,7 +268,17 @@
     }
   }
 
-  // ---------------------------------------------------------------- 底部三个 Tab
+  // 统一给底部 tab 填图标（各页面不用手写 SVG）
+  function initTabIcons() {
+    const map = { '/': ICONS.gift, '/news': ICONS.news, '/claimed': ICONS.check, '/my': ICONS.user };
+    document.querySelectorAll('.tabbar .tab').forEach((a) => {
+      const ico = a.querySelector('.ico');
+      const href = a.getAttribute('href');
+      if (ico && map[href] && !ico.innerHTML.trim()) ico.innerHTML = map[href];
+    });
+  }
+
+  // ---------------------------------------------------------------- 底部 Tab
   function tabbarHTML(active) {
     const tabs = [
       { key: 'home', href: '/', icon: ICONS.gift, label: '首页' },
@@ -290,11 +301,12 @@
     api, iconHTML, escapeHtml, dateLabel, deadlineText, deadlineFull, deadlineShort,
     tagClass, toast, parseDeadline, copyText,
     token, currentUser, setAuth, logout, ICONS, toggleTheme, initTheme, currentTheme, applyTheme, updateThemeButton,
-    reportVisitOnce, detectDevice, tabbarHTML, mountTabbar,
+    reportVisitOnce, detectDevice, tabbarHTML, mountTabbar, initTabIcons,
   };
 
   // 每个页面加载时自动上报一次（只在第一次）
   initTheme();
+  initTabIcons();
   document.addEventListener('click', (e) => {
     if (e.target.closest('#theme-toggle')) { e.preventDefault(); toggleTheme(); }
   });

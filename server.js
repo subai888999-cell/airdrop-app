@@ -14,6 +14,7 @@ const crypto = require('crypto');
 const auth = require('./lib/auth');
 const geo = require('./lib/geo');
 const push = require('./lib/push');
+const news = require('./lib/news');
 
 const PORT = Number(process.env.PORT || 5178);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -313,7 +314,7 @@ function serveStatic(req, res, pathname) {
     rel = rel.slice('/preview'.length);
   }
 
-  const pretty = { '/': '/index.html', '/index': '/index.html', '/detail': '/detail.html', '/claimed': '/claimed.html', '/my': '/my.html', '/admin': '/admin.html' };
+  const pretty = { '/': '/index.html', '/index': '/index.html', '/detail': '/detail.html', '/claimed': '/claimed.html', '/my': '/my.html', '/news': '/news.html', '/admin': '/admin.html' };
   if (pretty[rel]) rel = pretty[rel];
   const file = path.normalize(path.join(baseDir, rel));
   if (!file.startsWith(baseDir)) { res.writeHead(403); return res.end('403'); }
@@ -343,6 +344,18 @@ async function handleApi(req, res, url) {
       myPageLink: db.settings.myPageLink || '',
       linkLabel: db.settings.linkLabel || '官方下载链接',
     });
+  }
+
+  // ---------------- 加密新闻资讯 ----------------
+  if (p === '/api/news' && m === 'GET') {
+    const q = new URL(req.url, 'http://x').searchParams;
+    if (q.get('refresh') === '1') await news.refresh(true);
+    let cache = news.readCache();
+    if (!cache || !cache.items || !cache.items.length) {
+      await news.refresh();
+      cache = news.readCache();
+    }
+    return json(res, 200, cache || { items: [], count: 0, updatedAt: null, sources: [] });
   }
 
   // 当前用户该收到的预告
@@ -1021,6 +1034,7 @@ const server = http.createServer(async (req, res) => {
 
 ensureDb();
 push.startScheduler(readDb, writeDb);
+news.start();
 server.listen(PORT, HOST, () => {
   const os = require('os');
   const ips = [];
