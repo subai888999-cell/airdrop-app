@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设备 UDID 清单</title>
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  .dev-wrap { max-width: 820px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 22px; font-weight: 800; margin: 0 0 4px; }
+  .sub { color: var(--ink-3); font-size: 13px; margin-bottom: 18px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden;
+          box-shadow: 0 2px 10px rgba(20,27,56,.06); font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: #fbfcfe; font-size: 12px; color: var(--ink-3); font-weight: 700; }
+  td.udid { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  tr:last-child td { border-bottom: none; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .bar input { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px;
+               background: #fff; width: 180px; font-family: inherit; }
+  .bar button { padding: 9px 14px; border-radius: 10px; border: none; background: var(--blue);
+                color: #fff; font-size: 13px; font-weight: 700; }
+  .bar button.ghost { background: #fff; color: var(--ink-2); border: 1px solid var(--line); }
+  .count { font-size: 12.5px; color: var(--ink-3); }
+  textarea { width: 100%; height: 110px; margin-top: 14px; padding: 10px; font-size: 12px;
+             font-family: ui-monospace, Consolas, monospace; border: 1px solid var(--line);
+             border-radius: 10px; background: #fbfcfe; }
+</style>
+</head>
+<body>
+<div class="dev-wrap">
+  <h1>设备 UDID 清单</h1>
+  <div class="sub">用户装了描述文件后会自动出现在这里。复制出去贴到开发者后台 Devices 页面即可。</div>
+
+  <div class="bar">
+    <input id="key" type="password" placeholder="后台口令">
+    <button id="load">读取</button>
+    <button id="copy" class="ghost">复制全部 UDID</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <table id="tbl">
+    <thead>
+      <tr><th>设备</th><th>UDID</th><th>系统</th><th>时间</th></tr>
+    </thead>
+    <tbody id="rows">
+      <tr><td colspan="4" style="color:var(--ink-3)">输入口令后读取</td></tr>
+    </tbody>
+  </table>
+
+  <textarea id="out" readonly placeholder="点「复制全部 UDID」后这里会出现一行一个的清单，可直接粘贴到开发者后台"></textarea>
+</div>
+
+<script>
+const KEY_STORE = 'airdrop_admin_key';
+const $ = (id) => document.getElementById(id);
+$('key').value = localStorage.getItem(KEY_STORE) || '';
+
+async function load() {
+  const key = $('key').value.trim();
+  if (!key) return;
+  localStorage.setItem(KEY_STORE, key);
+  try {
+    const res = await fetch('/devices?key=' + encodeURIComponent(key));
+    if (res.status === 401) { $('rows').innerHTML = '<tr><td colspan="4" style="color:#b42318">口令不对</td></tr>'; return; }
+    const data = await res.json();
+    const list = data.devices || [];
+    $('count').textContent = `共 ${list.length} 台（超级签上限 100 台/年）`;
+    if (!list.length) {
+      $('rows').innerHTML = '<tr><td colspan="4" style="color:var(--ink-3)">还没有设备，先让用户装描述文件</td></tr>';
+      return;
+    }
+    $('rows').innerHTML = list.map((d) => `
+      <tr>
+        <td>${(d.product || '-').replace(/</g, '&lt;')}</td>
+        <td class="udid">${(d.udid || '').replace(/</g, '&lt;')}</td>
+        <td>${(d.version || '-')}</td>
+        <td>${new Date(d.at).toLocaleString('zh-CN')}</td>
+      </tr>`).join('');
+  } catch (e) {
+    $('rows').innerHTML = `<tr><td colspan="4" style="color:#b42318">读取失败：${e.message}</td></tr>`;
+  }
+}
+
+$('load').addEventListener('click', load);
+$('copy').addEventListener('click', async () => {
+  const key = $('key').value.trim();
+  const res = await fetch('/devices?key=' + encodeURIComponent(key));
+  const data = await res.json();
+  const text = (data.devices || []).map((d) => d.udid).join('\n');
+  $('out').value = text;
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = '已复制'; }
+  catch { $('copy').textContent = '已生成，手动复制'; }
+  setTimeout(() => { $('copy').textContent = '复制全部 UDID'; }, 1800);
+});
+</script>
+</body>
+</html>

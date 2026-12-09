@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空投 · iOS 原生界面预览</title>
+<style>
+/* ============ 舞台 ============ */
+:root{
+  --blue:#2F5BEA; --blue-deep:#2049D8; --bg:#F7F8FC; --card:#fff;
+  --ink:#12172B; --ink2:#4A5169; --ink3:#8A90A6; --line:#E8EBF2;
+  --green:#12A150; --green-soft:#E6F7EE;
+  --orange-ink:#C2740A; --orange-bar:#FFEEC2;
+  --red:#E5484D;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 50% -10%,#e7ecff,#dfe5f5 55%,#d6dcee);
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  color:#12172B; display:flex; flex-direction:column; align-items:center;
+  padding:28px 16px 40px;
+}
+
+.head{text-align:center;margin-bottom:22px}
+.head h1{font-size:20px;margin:0 0 6px;font-weight:800;letter-spacing:-.2px}
+.head p{margin:0;color:#5b6280;font-size:13px}
+
+.toolbar{display:flex;gap:8px;margin:18px 0 22px;flex-wrap:wrap;justify-content:center}
+.toolbar button{
+  border:1px solid #ccd4ea;background:#fff;color:#3a4160;border-radius:999px;
+  padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:inherit;transition:all .15s;
+}
+.toolbar button:hover{border-color:#9db0e6;color:var(--blue)}
+.toolbar button.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(47,91,234,.28)}
+
+/* ============ iPhone 外框 ============ */
+.device{
+  position:relative;width:calc(393px + 24px);height:calc(852px + 24px);
+  background:linear-gradient(160deg,#3d4257,#1b1f2e 40%,#2a2f42);
+  border-radius:60px;padding:12px;
+  box-shadow:0 40px 90px rgba(20,26,50,.35),0 0 0 1px rgba(255,255,255,.14) inset,
+             0 2px 3px rgba(255,255,255,.25) inset;
+}
+.device::after{ /* 侧键 */
+  content:"";position:absolute;right:-2px;top:170px;width:3px;height:74px;
+  background:linear-gradient(#4a5068,#2a2f42);border-radius:2px;
+}
+.device::before{
+  content:"";position:absolute;left:-2px;top:150px;width:3px;height:52px;
+  background:linear-gradient(#4a5068,#2a2f42);border-radius:2px;
+}
+
+.screen{
+  width:393px;height:852px;border-radius:48px;overflow:hidden;position:relative;
+  background:var(--bg);
+}
+.island{
+  position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  width:124px;height:35px;background:#000;border-radius:20px;z-index:60;
+}
+.statusbar{
+  position:absolute;top:0;left:0;right:0;height:54px;z-index:50;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 26px 6px;font-size:14px;font-weight:600;color:#12172B;
+  pointer-events:none;
+}
+.statusbar .right{display:flex;align-items:center;gap:5px}
+.home-ind{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  width:134px;height:5px;border-radius:3px;background:#12172B;opacity:.85;z-index:60;
+}
+
+/* ============ App 内容区 ============ */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.nav{height:98px;flex:0 0 98px;display:flex;align-items:center;justify-content:space-between;
+     padding:54px 12px 0;position:relative;z-index:40;
+     background:rgba(247,248,252,.92);backdrop-filter:blur(14px);
+     -webkit-backdrop-filter:blur(14px);}
+.nav .title{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600;
+            pointer-events:none}
+.nav .icon-btn{width:36px;height:36px;border-radius:50%;border:none;background:transparent;
+               display:grid;place-items:center;font-size:18px;color:var(--blue);cursor:pointer;
+               position:relative;z-index:2}
+.nav .icon-btn svg{width:21px;height:21px}
+.nav .spacer{width:36px}
+
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 18px 24px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll.tight{padding:0 16px 20px}
+
+/* ============ 首页 ============ */
+.banner{display:flex;align-items:center;gap:7px;background:var(--orange-bar);
+        border:1px solid #FFE4A3;border-radius:12px;padding:10px 12px;margin-top:10px}
+.banner span.txt{font-size:13px;font-weight:700;color:var(--orange-ink)}
+.banner .emoji{font-size:15px}
+
+h1.big{font-size:32px;font-weight:800;letter-spacing:-.6px;margin:16px 0 2px}
+.sub{font-size:13.5px;color:var(--ink3);margin-bottom:16px}
+
+.card{background:var(--card);border-radius:16px;padding:14px;
+      box-shadow:0 4px 10px rgba(20,27,56,.05);margin-bottom:12px;cursor:pointer;
+      transition:transform .12s}
+.card:active{transform:scale(.985)}
+.card.expired{opacity:.62}
+.card .row{display:flex;gap:12px;align-items:flex-start}
+.icon{width:46px;height:46px;flex:0 0 46px;border-radius:13px;display:grid;place-items:center;
+      color:#fff;font-weight:800;font-size:17px;letter-spacing:.5px;overflow:hidden}
+.card .body{flex:1;min-width:0}
+.card h3{margin:0 0 6px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;
+         white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;align-items:center;gap:7px;font-size:12.5px}
+.pill{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.orange{background:#FFF4E0;color:#C2740A}
+.pill.gray{background:#F1F2F6;color:var(--ink3)}
+.reward{color:var(--green);font-weight:700;white-space:nowrap}
+.reward small{color:var(--ink3);font-weight:400}
+.ddl{color:var(--ink3);white-space:nowrap}
+.ddl.urgent{color:var(--red);font-weight:600}
+.pin{font-size:10px;font-weight:800;color:#fff;padding:1.5px 5px;border-radius:5px;
+     background:linear-gradient(135deg,#FF7A45,#F0431E)}
+.claimed-pill{font-size:11px;font-weight:700;color:var(--green);background:var(--green-soft);
+              padding:2px 7px;border-radius:999px}
+.ghost-btn{margin-top:12px;padding:10px;border-radius:11px;border:1px solid #D6E0FF;
+           background:#EAF0FF;color:var(--blue);font-size:14px;font-weight:700;
+           text-align:center;position:relative}
+.ghost-btn .arw{position:absolute;right:12px;opacity:.75}
+
+/* ============ 详情页 ============ */
+.project{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;
+         padding:16px;box-shadow:0 4px 10px rgba(20,27,56,.05);margin-top:6px}
+.project .icon{width:56px;height:56px;flex-basis:56px;border-radius:16px;font-size:19px}
+.project h2{margin:0 0 6px;font-size:18px;font-weight:800;letter-spacing:-.2px}
+.project .r{font-size:14.5px;color:var(--green);font-weight:700}
+.project .r small{color:var(--ink3);font-weight:400;font-size:12px;margin-right:4px}
+
+.intro{font-size:14px;color:var(--ink2);line-height:1.65;margin:14px 2px 0}
+
+.facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.fact{background:#fff;border-radius:14px;padding:11px;box-shadow:0 2px 5px rgba(20,27,56,.04)}
+.fact .k{font-size:11.5px;color:var(--ink3);margin-bottom:3px}
+.fact .v{font-size:12.5px;font-weight:700;line-height:1.4;letter-spacing:-.1px}
+.fact .v.green{color:var(--green)}
+.fact .v.red{color:var(--red)}
+
+.sec-title{font-size:17px;font-weight:800;margin:22px 2px 12px;display:flex;gap:8px;align-items:center}
+
+.step{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;
+      padding:13px 14px;box-shadow:0 2px 5px rgba(20,27,56,.04);margin-bottom:10px}
+.step .num{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:var(--blue);
+           color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.step .txt{flex:1;min-width:0}
+.step .t{font-size:15px;font-weight:700}
+.step .d{font-size:13px;color:var(--ink3);margin-top:3px;line-height:1.55}
+.step .ico{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#F2F5FF;
+           display:grid;place-items:center;font-size:18px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
+     padding:14px;border-radius:13px;border:none;font-size:15.5px;font-weight:700;
+     font-family:inherit;cursor:pointer;margin-top:10px}
+.btn.primary{background:linear-gradient(135deg,#3F6DFF,#2049D8);color:#fff;
+             box-shadow:0 10px 24px rgba(47,91,234,.28)}
+.btn.secondary{background:#fff;color:var(--blue);border:1px solid #D6E0FF}
+.btn.done{background:var(--green-soft);color:var(--green);border:1px solid #B7E7CB}
+
+.safety{flex:0 0 auto;background:#FFFBEF;border-top:1px solid #FFE6B8;
+        padding:10px 16px 14px;font-size:11.5px;color:#8A6B18;line-height:1.55;
+        display:flex;gap:7px;align-items:flex-start}
+.safety b{font-weight:800}
+
+/* ============ 已领取 ============ */
+.summary{background:linear-gradient(135deg,#3F6DFF,#2049D8);border-radius:20px;padding:18px;
+         color:#fff;box-shadow:0 14px 30px rgba(47,91,234,.25);margin-top:6px}
+.summary .l{font-size:13px;opacity:.85}
+.summary .b{font-size:38px;font-weight:800;line-height:1.15;letter-spacing:-1px}
+.summary .b span{font-size:16px;font-weight:600;opacity:.9}
+.summary .h{font-size:12.5px;opacity:.8;margin-top:4px}
+
+.claimed-card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 4px 10px rgba(20,27,56,.05);
+              margin-bottom:12px}
+.claimed-card .time{font-size:12px;color:var(--ink3);margin-top:10px;display:flex;
+                    justify-content:space-between;align-items:center}
+.undo{font-size:11.5px;font-weight:600;color:var(--ink2);border:1px solid var(--line);
+      border-radius:999px;padding:3px 9px;background:#fff;cursor:pointer;font-family:inherit}
+
+/* ============ TabBar ============ */
+.tabbar{flex:0 0 auto;height:64px;background:rgba(255,255,255,.95);
+        backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+        border-top:.5px solid var(--line);display:flex;padding-bottom:14px}.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+     gap:3px;color:var(--ink3);font-size:10.5px;font-weight:600;cursor:pointer;
+     border:none;background:transparent;font-family:inherit}
+.tab.on{color:var(--blue)}
+.tab svg{width:24px;height:24px;fill:currentColor}
+
+/* ============ 设置 / 后台 ============ */
+.form-group{background:#fff;border-radius:14px;overflow:hidden;margin-top:8px;
+            box-shadow:0 2px 6px rgba(20,27,56,.05)}
+.form-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+          padding:12px 14px;border-bottom:.5px solid var(--line);font-size:14.5px}
+.form-row:last-child{border-bottom:none}
+.form-row .val{color:var(--ink3);font-size:13.5px}
+.form-row input{border:none;outline:none;text-align:right;font-size:13.5px;color:var(--ink3);
+                font-family:inherit;background:transparent;flex:1}
+.sec-label{font-size:12px;color:var(--ink3);margin:16px 4px 6px;font-weight:600}
+
+.empty{text-align:center;padding:60px 20px;color:var(--ink3);font-size:14px}
+.empty .e{font-size:40px;display:block;margin-bottom:10px;opacity:.7}
+
+/* ============ 我的 ============ */
+.authhero{background:#fff;border-radius:20px;padding:26px 20px 22px;text-align:center;
+          box-shadow:0 4px 10px rgba(20,27,56,.05)}
+.authhero .ava{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;
+               place-items:center;font-size:28px;background:linear-gradient(135deg,#eaf0ff,#dbe5ff)}
+.authhero h2{font-size:18px;font-weight:800;margin:0 0 6px}
+.authhero p{font-size:13px;color:var(--ink3);margin:0 0 18px;line-height:1.6}
+.authhero .btn{margin-top:9px}
+
+.usercard{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;
+          padding:16px;box-shadow:0 4px 10px rgba(20,27,56,.05)}
+.uava{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;
+      font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#5b7cff,#2f5bea)}
+.ubadge{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;
+        background:#F1F2F6;color:var(--ink3)}
+.ubadge.on{background:var(--green-soft);color:var(--green)}
+
+.myrow{display:flex;align-items:center;gap:10px;margin-top:12px;background:#fff;
+       border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(20,27,56,.05);cursor:pointer}
+
+.shareblk{margin-top:14px;background:#fff;border-radius:16px;padding:14px;
+          box-shadow:0 1px 3px rgba(20,27,56,.05)}
+.sharetag{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;
+          background:var(--green-soft);color:var(--green)}
+.sharetag.off{background:#FFF4E0;color:#C2740A}
+
+.linkbox{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+         border-radius:14px;padding:12px 12px 12px 14px;box-shadow:0 1px 3px rgba(20,27,56,.04)}
+.linkbox .lt{flex:1;min-width:0;font-size:12.5px;color:var(--ink2);white-space:nowrap;
+             overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Consolas,monospace}
+.cbtn{flex:0 0 auto;border:none;border-radius:9px;padding:8px 13px;background:var(--blue-soft);
+      color:var(--blue);font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
+
+.note{margin-top:14px;background:#fff;border-radius:14px;padding:13px 14px;font-size:12px;
+      color:var(--ink3);line-height:1.75;border:1px solid var(--line)}
+.note b{color:var(--ink2)}
+
+.toast{position:absolute;left:50%;bottom:98px;transform:translateX(-50%) translateY(10px);
+       background:rgba(18,23,43,.9);color:#fff;font-size:13px;font-weight:600;
+       padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;
+       transition:all .22s;z-index:99;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.footnote{margin-top:22px;max-width:520px;text-align:center;color:#5b6280;font-size:12.5px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>空投 · iOS 原生界面预览</h1>
+  <p>SwiftUI 工程 1:1 还原，可点击交互 · 参数取自 <code>Theme.swift</code></p>
+</div>
+
+<div class="toolbar">
+  <button data-go="home" class="on">首页</button>
+  <button data-go="detail">详情页</button>
+  <button data-go="claimed">已领取</button>
+  <button data-go="my">我的（未登录）</button>
+  <button data-go="my" data-user="1">我的（已登录）</button>
+</div>
+
+<div class="device">
+  <div class="screen">
+    <div class="island"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="right">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.2c2 0 3.9.8 5.3 2.1l1.2-1.2A9.4 9.4 0 0 0 8 .5 9.4 9.4 0 0 0 1.5 3.1l1.2 1.2A7.4 7.4 0 0 1 8 2.2zm0 3.3c1.2 0 2.3.5 3.2 1.3l1.2-1.2A6.4 6.4 0 0 0 8 3.8a6.4 6.4 0 0 0-4.4 1.8l1.2 1.2c.9-.8 2-1.3 3.2-1.3zm0 3.2c-.6 0-1.1.2-1.5.6L8 10.9l1.5-1.6c-.4-.4-.9-.6-1.5-.6z"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.2" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><path d="M23 4v4c.9-.4 1.4-1.1 1.4-2s-.5-1.6-1.4-2z" fill="currentColor" opacity=".5"/></svg>
+      </span>
+    </div>
+
+    <div class="app" id="app"></div>
+    <div class="home-ind"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<div class="footnote">
+  这是 SwiftUI 版本的真实布局还原（颜色 / 圆角 / 字号 / 间距全部取自工程里的 Theme）。
+  真机上是原生控件，滚动和动画更顺；结构和你在 Xcode 里看到的一致。
+</div>
+
+<script>
+/* ================= 数据（与 db.json 同结构） ================= */
+const GRADS = [['#5B7CFF','#2F5BEA'],['#7B5BFF','#5B2FEA'],['#12C4A0','#0A9C7D'],['#FF9A3D','#F0431E'],
+               ['#FF6B9D','#E6346F'],['#4BB8FF','#1F7BD6'],['#A35BFF','#7A2FEA'],['#FFB62E','#E08A00']];
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function grad(title){const g=GRADS[hash(title)%GRADS.length];return `linear-gradient(135deg,${g[0]},${g[1]})`}
+function initials(t){const m=String(t).match(/[A-Za-z]{2,}/);if(m)return m[0].slice(0,2).toUpperCase();return String(t).slice(0,2)}
+
+const DATA = [
+  {id:'a1',title:'zkBase 测试网',reward:'$20-$40',tag:'可直接领',deadline:'2026-12-10T23:59',
+   intro:'zkBase 是基于 ZK-Rollup 的以太坊二层网络，测试网交互记录用于空投快照。',
+   cost:'约 0.0005 ETH Gas · 3 分钟',steps:['打开官方活动页|在浏览器访问 zkbase.io/claim完成钱包绑定',
+   '连接钱包并切换到测试网|推荐 MetaMask，网络选 zkBase Testnet，确认授权',
+   '点击 Claim 完成领取|提交后在活动页确认状态为 Claimed 即可'],
+   pinned:true,expired:false,claimed:false},
+  {id:'a2',title:'LayerSwap 代币领取',reward:'$20-$40',tag:'3分钟任务',deadline:'2026-12-13T23:59',
+   intro:'LayerSwap 跨链桥第一季空投，历史跨链用户可直接领取 LSW 代币。',
+   cost:'约 0.0008 ETH Gas · 3 分钟',steps:['打开官方领取页','连接钱包验证资格','点击 Claim 并确认交易'],
+   pinned:false,expired:false,claimed:true},
+  {id:'a3',title:'Orbita 交互任务',reward:'$10-$25',tag:'3分钟任务',deadline:'2026-12-16T23:59',
+   intro:'Orbita 隐私交易协议上线活动，完成一次小额交互即可进入空投名单。',
+   cost:'约 0.0003 ETH Gas · 3 分钟',steps:['打开 Orbita 官网','连接钱包并完成一次兑换','回到活动页提交地址'],
+   pinned:false,expired:false,claimed:false},
+  {id:'a4',title:'Manta 生态空投',reward:'$30-$60',tag:'可直接领',deadline:'2026-12-11T23:59',
+   intro:'Manta Network 生态激励第二期，持币地址可直接申领。',
+   cost:'0 Gas · 1 分钟',steps:['打开官方领取入口','连接钱包查询资格','点击 Claim 领取'],
+   pinned:false,expired:false,claimed:true},
+  {id:'a5',title:'Scroll 快照登记',reward:'$15-$35',tag:'可直接领',deadline:'2026-12-09T23:59',
+   intro:'Scroll 主网交互地址登记（已结束，用于演示过期态）。',
+   cost:'0 Gas · 1 分钟',steps:['打开登记页','连接钱包','提交地址'],
+   pinned:false,expired:true,claimed:false},
+];
+
+const state = {
+  screen:'home', id:'a1',
+  items:JSON.parse(JSON.stringify(DATA)),
+  user: null,
+  settings: { myPageLink:'https://apps.apple.com/app/id123456789', linkLabel:'App Store 下载' },
+};
+
+// 演示用的登录态（?user=1 打开）
+const MOCK_USER = {
+  id:'usr_demo', username:'testuser01', createdAt:'2026-12-09',
+  shared:true, pushEarly:true, shareCode:'ft7m2f7u',
+};
+
+/* ================= 工具 ================= */
+const $ = (s)=>document.querySelector(s);
+const esc = (s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function pad(n){return String(n).padStart(2,'0')}
+function pdate(s){const t=new Date(String(s).replace(' ','T'));return isNaN(t)?null:t}
+function deadlineText(s){
+  const t=pdate(s); if(!t) return '长期有效';
+  const now=new Date(); if(t<now) return '已过期';
+  const dayEnd=new Date(now); dayEnd.setHours(23,59,59,999);
+  if(t<=dayEnd) return '截止今晚 '+pad(t.getHours())+':'+pad(t.getMinutes());
+  const days=Math.ceil((t-now)/86400000);
+  if(days<=7) return `剩余 ${days} 天`;
+  return `${t.getMonth()+1}月${t.getDate()}日截止`;
+}
+function deadlineShort(s){const t=pdate(s);return t?`${pad(t.getMonth()+1)}-${pad(t.getDate())} ${pad(t.getHours())}:${pad(t.getMinutes())}`:'长期有效'}
+function iconHTML(it,size){
+  return `<div class="icon" style="width:${size}px;height:${size}px;flex-basis:${size}px;border-radius:${Math.round(size*.28)}px;font-size:${Math.round(size*.36)}px;background:${grad(it.title)}">${esc(initials(it.title))}</div>`;
+}
+function toast(msg){
+  const el=$('#toast'); el.textContent=msg; el.classList.add('on');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1700);
+}
+
+/* ================= 通用小件 ================= */
+function backBtn(target){
+  return `<button class="icon-btn" data-go="${target}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5L7.5 12 15 19.5"/></svg>
+  </button>`;
+}
+
+/* ================= 首页 ================= */
+function homeView(){
+  const live = state.items.filter(i=>!i.expired);
+  const unclaimed = live.filter(i=>!i.claimed).length;
+  const maxReward = live.length ? Math.max(...live.map(i=>Math.max(...(String(i.reward).match(/\d+/g)||[0]).map(Number)))) : 0;
+
+  const cards = state.items.map(it=>{
+    const ddl = it.expired ? '<span class="ddl">已结束</span>'
+      : `<span class="ddl ${deadlineText(it.deadline).includes('今晚')?'urgent':''}">⏰ ${deadlineText(it.deadline)}</span>`;
+    const pill = it.expired ? '<span class="pill gray">已过期</span>'
+      : `<span class="pill ${it.tag.includes('直接')?'green':'orange'}">${it.tag.includes('直接')?'✓ ':'⚡ '}${esc(it.tag)}</span>`;
+    return `<div class="card ${it.expired?'expired':''}" data-id="${it.id}">
+      <div class="row">
+        ${iconHTML(it,46)}
+        <div class="body">
+          <h3>${it.pinned?'<span class="pin">置顶</span>':''}${esc(it.title)}${it.claimed?'<span class="claimed-pill">✓ 已领取</span>':''}</h3>
+          <div class="meta">${pill}
+            <span class="reward"><small>预估</small> ${esc(it.reward)}</span>
+            ${ddl}
+          </div>
+        </div>
+      </div>
+      <div class="ghost-btn">${it.expired?'查看详情':'查看教程'}<span class="arw">→</span></div>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="nav" style="background:transparent;backdrop-filter:none">
+    <div class="spacer"></div>
+    <div class="spacer"></div>
+  </div>
+  <div class="scroll">
+    <div class="banner"><span class="emoji">🎁</span>
+      <span class="txt">今日 ${unclaimed} 个可领${maxReward>0?`，最高 $${maxReward}`:''}</span></div>
+    <h1 class="big">今日空投</h1>
+    <div class="sub">2026年12月10日 · 星期四</div>
+    ${cards}
+  </div>
+  ${tabbar('home')}`;
+}
+
+/* ================= 详情页 ================= */
+function detailView(){
+  const it = state.items.find(i=>i.id===state.id) || state.items[0];
+  const icons = ['🔗','👛','✅'];
+  const steps = it.steps.map((raw,i)=>{
+    const [t,d] = raw.split('|');
+    return `<div class="step"><div class="num">${i+1}</div>
+      <div class="txt"><div class="t">${esc(t)}</div>${d?`<div class="d">${esc(d)}</div>`:''}</div>
+      <div class="ico">${icons[i]||'👉'}</div></div>`;
+  }).join('');
+
+  return `
+  <div class="nav">
+    ${backBtn('home')}
+    <div class="title">空投详情</div>
+    <button class="icon-btn" onclick="toast('已复制分享链接')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3M12 3L8.5 6.5M12 3l3.5 3.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+    </button>
+  </div>
+  <div class="scroll tight">
+    <div class="project">
+      ${iconHTML(it,56)}
+      <div style="flex:1;min-width:0">
+        <h2>${esc(it.title)}</h2>
+        <div class="r"><small>预估奖励</small>${esc(it.reward)}</div>
+      </div>
+    </div>
+    <p class="intro">${esc(it.intro)}</p>
+    <div class="facts">
+      <div class="fact"><div class="k">预估奖励</div><div class="v green">${esc(it.reward)}</div></div>
+      <div class="fact"><div class="k">截止时间</div><div class="v ${it.expired?'red':''}">${deadlineShort(it.deadline)}</div></div>
+      <div class="fact"><div class="k">成本</div><div class="v">${esc(it.cost)}</div></div>
+    </div>
+    <div class="sec-title">领取步骤</div>
+    ${steps}
+    <button class="btn primary" onclick="toast('跳转 Safari 打开官方页面')">去官方页面领取 ↗</button>
+    <button class="btn ${it.claimed?'done':'secondary'}" id="claim-btn">
+      ${it.claimed?'✓ 我已领取':'☑︎ 我已领取'}
+    </button>
+  </div>
+  <div class="safety">
+    <span>⚠️</span>
+    <span><b>安全提示</b>：空投由项目方发放，本 App 仅提供信息，不保管资产，切勿透露助记词。</span>
+  </div>`;
+}
+
+/* ================= 已领取 ================= */
+function claimedView(){
+  const items = state.items.filter(i=>i.claimed);
+  const list = items.length ? items.map(it=>`
+    <div class="claimed-card">
+      <div class="row" style="display:flex;gap:12px;align-items:flex-start">
+        ${iconHTML(it,46)}
+        <div class="body" style="flex:1;min-width:0">
+          <h3>${esc(it.title)}<span class="claimed-pill">✓ 已领取</span></h3>
+          <div class="meta"><span class="reward"><small>预估</small> ${esc(it.reward)}</span>
+            <span class="ddl">${it.expired?'已结束':deadlineText(it.deadline)}</span></div>
+        </div>
+      </div>
+      <div class="time"><span>2026-12-10 01:44 领取</span>
+        <button class="undo" data-undo="${it.id}">撤销</button></div>
+    </div>`).join('')
+    : `<div class="empty"><span class="e">🗂</span>还没有领取记录</div>`;
+
+  return `
+  <div class="nav" style="background:transparent;backdrop-filter:none"><div class="spacer"></div><div class="spacer"></div></div>
+  <div class="scroll">
+    <h1 class="big" style="margin-top:0">已领取</h1>
+    <div class="sub">你点过「我已领取」的空投都在这儿</div>
+    <div class="summary">
+      <div class="l">本月已领</div>
+      <div class="b">${items.length} <span>个</span></div>
+      <div class="h">${items.length?`本月共记录 ${items.length} 条，累计 ${items.length} 条`:'这个月还没有记录，去今日空投看看吧'}</div>
+    </div>
+    <div style="height:16px"></div>
+    ${list}
+  </div>
+  ${tabbar('claimed')}`;
+}
+
+/* ================= 设置 ================= */
+function settingsView(){
+  return `
+  <div class="nav">
+    ${backBtn('home')}
+    <div class="title">设置</div>
+    <button class="icon-btn" data-go="home" style="font-size:15px;font-weight:600;width:auto;padding:0 8px">完成</button>
+  </div>
+  <div class="scroll tight">
+    <div class="sec-label">服务器</div>
+    <div class="form-group">
+      <div class="form-row"><input value="http://127.0.0.1:5178"></div>
+      <div class="form-row"><input value="••••••"></div>
+    </div>
+    <div class="sec-label" style="color:#8A90A6;font-weight:400;line-height:1.6">
+      真机调试填电脑局域网 IP；上线填服务器域名。
+    </div>
+    <div class="form-group">
+      <div class="form-row" style="color:var(--blue);font-weight:600" onclick="toast('连接成功 · 今日可领 4 条 · 最高 $60')">测试连接</div>
+    </div>
+    <div class="form-group" style="margin-top:16px">
+      <div class="form-row" data-go="admin" style="cursor:pointer">
+        <span>后台管理</span><span class="val">›</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-row"><span>版本</span><span class="val">1.0.0</span></div>
+      <div class="form-row"><span>服务器</span><span class="val">127.0.0.1:5178</span></div>
+    </div>
+  </div>`;
+}
+
+/* ================= App 内后台 ================= */
+function adminView(){
+  const rows = state.items.map(it=>`
+    <div class="claimed-card" style="padding:12px;cursor:pointer" data-edit="${it.id}">
+      <div style="display:flex;gap:12px;align-items:center">
+        ${iconHTML(it,42)}
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14.5px;font-weight:600;display:flex;gap:6px;align-items:center">
+            ${esc(it.title)}${it.pinned?'<span class="pin">置顶</span>':''}
+            ${it.expired?'<span class="pill gray" style="font-size:10px">已过期</span>':''}
+          </div>
+          <div style="font-size:11.5px;color:var(--ink3);margin-top:3px">
+            <span style="color:var(--green);font-weight:700">${esc(it.reward)}</span> · 截止 ${esc(it.deadline.replace('T',' '))}
+          </div>
+        </div>
+        <span style="color:#C7CCDB">›</span>
+      </div>
+    </div>`).join('');
+
+  return `
+  <div class="nav">
+    ${backBtn('settings')}
+    <div class="title">后台管理</div>
+    <button class="icon-btn" onclick="toast('打开新增表单')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <div class="scroll tight">
+    <div class="sec-label">已发布 ${state.items.length} 条</div>
+    ${rows}
+    <div class="sec-label" style="color:#8A90A6;font-weight:400;line-height:1.6">
+      真机上左滑一条可以编辑 / 置顶 / 删除，图标可以直接从相册选。
+    </div>
+  </div>`;
+}
+
+/* ================= TabBar ================= */
+function tabbar(active){
+  const gift = `<svg viewBox="0 0 24 24"><path d="M20 7h-2.2c.13-.32.2-.66.2-1a3 3 0 0 0-3-3c-1.3 0-2.4.8-3 2-.6-1.2-1.7-2-3-2a3 3 0 0 0-3 3c0 .34.07.68.2 1H4a2 2 0 0 0-2 2v2h9V7H9a1 1 0 1 1 0-2 2 2 0 0 1 2 2v2h2V7a2 2 0 0 1 2-2 1 1 0 1 1 0 2h-2v4h9V9a2 2 0 0 0-2-2zM3 13v7a2 2 0 0 0 2 2h6v-9H3zm10 9h6a2 2 0 0 0 2-2v-7h-8v9z"/></svg>`;
+  const check = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.7 7.7l-5.4 5.4a1 1 0 0 1-1.4 0L6.9 12a1 1 0 0 1 1.4-1.4l2.3 2.3 4.7-4.7a1 1 0 0 1 1.4 1.4z"/></svg>`;
+  const person = `<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.5-8 5.5V22h16v-2.5c0-3-3.6-5.5-8-5.5z"/></svg>`;
+  return `<div class="tabbar">
+    <button class="tab ${active==='home'?'on':''}" data-go="home">${gift}<span>首页</span></button>
+    <button class="tab ${active==='claimed'?'on':''}" data-go="claimed">${check}<span>已领取</span></button>
+    <button class="tab ${active==='my'?'on':''}" data-go="my">${person}<span>我的</span></button>
+  </div>`;
+}
+
+/* ================= 我的 ================= */
+function myView(){
+  const u = state.user;
+  const s = state.settings || { myPageLink:'', linkLabel:'官方下载链接' };
+
+  const linkBox = s.myPageLink ? `
+    <div style="margin-top:14px">
+      <div style="font-size:12.5px;font-weight:700;color:var(--ink2);margin:0 2px 8px">${esc(s.linkLabel)}</div>
+      <div class="linkbox">
+        <span class="lt">${esc(s.myPageLink)}</span>
+        <button class="cbtn" onclick="toast('链接已复制')">一键复制</button>
+      </div>
+    </div>` : `
+    <div style="margin-top:14px">
+      <div style="font-size:12.5px;font-weight:700;color:var(--ink2);margin:0 2px 8px">${esc(s.linkLabel)}</div>
+      <div class="linkbox"><span class="lt" style="color:var(--ink3)">后台还没有设置链接</span></div>
+    </div>`;
+
+  if(!u){
+    return `
+    <div class="nav" style="background:transparent;backdrop-filter:none"><div class="spacer"></div><div class="spacer"></div></div>
+    <div class="scroll">
+      <h1 class="big" style="margin-top:0">我的</h1>
+      <div class="authhero">
+        <div class="ava">👤</div>
+        <h2>还没有账号</h2>
+        <p>注册后可以分享链接，提前收到空投信息</p>
+        <button class="btn primary" onclick="toast('打开注册弹层')">注册</button>
+        <button class="btn secondary" onclick="toast('打开登录弹层')">登录</button>
+      </div>
+      ${linkBox}
+      <div class="note"><b>关于推送</b><br>注册并分享一次后，每天 <b>08:00</b> 收到「明日空投预告」；<br>没分享的注册用户，每天 <b>09:00</b> 收到「今日空投」。</div>
+    </div>
+    ${tabbar('my')}`;
+  }
+
+  const shareLink = 'http://192.168.1.7:5178/s/' + u.shareCode;
+  return `
+  <div class="nav" style="background:transparent;backdrop-filter:none"><div class="spacer"></div><div class="spacer"></div></div>
+  <div class="scroll">
+    <h1 class="big" style="margin-top:0">我的</h1>
+
+    <div class="usercard">
+      <div class="uava">${esc(u.username.slice(0,2).toUpperCase())}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:16.5px;font-weight:800">${esc(u.username)}</div>
+        <div style="font-size:12px;color:var(--ink3);margin-top:2px">注册于 ${esc(u.createdAt)}</div>
+      </div>
+      <div class="ubadge ${u.pushEarly?'on':''}">${u.pushEarly?'提前推送已开通':'未开通提前推送'}</div>
+    </div>
+
+    <div class="myrow" onclick="toast('切到已领取 Tab')">
+      <span style="color:var(--blue)">☑︎</span>
+      <span style="flex:1;font-size:14.5px;font-weight:600">我的已领取</span>
+      <span style="font-size:13px;color:var(--ink3)">${state.items.filter(i=>i.claimed).length} 条</span>
+      <span style="color:#C7CCDB">›</span>
+    </div>
+
+    <div class="shareblk">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:13.5px;font-weight:700">我的专属分享链接</span>
+        <span class="sharetag ${u.shared?'':'off'}">${u.shared?'已分享 · 8:00 推送':'分享后 8:00 推送'}</span>
+      </div>
+      <div class="linkbox" style="background:#fbfcfe">
+        <span class="lt">${esc(shareLink)}</span>
+        <button class="cbtn" onclick="toast('分享链接已复制')">一键复制</button>
+      </div>
+      <div style="font-size:12px;color:var(--ink3);line-height:1.6;margin-top:9px">
+        ${u.shared?'你已开通提前 1 小时推送，每天 08:00 收到明日空投预告。':'把这条链接分享出去，就能开通「提前 1 小时」权限，每天 08:00 收到明日预告。'}
+      </div>
+      ${u.shared?'':'<button class="btn primary" style="margin-top:10px" onclick="mockShare()">分享并开通提前推送</button>'}
+    </div>
+
+    ${linkBox}
+
+    <div class="note"><b>当前推送设置</b><br>每天 <b>${u.pushEarly?'08:00（明日预告）':'09:00（今日空投）'}</b> · 下次推送 12月10日 ${u.pushEarly?'08:00':'09:00'}</div>
+
+    <button class="btn" style="margin-top:16px;background:#fff;color:var(--red);border:1px solid #f3d3d5" onclick="mockLogout()">退出登录</button>
+  </div>
+  ${tabbar('my')}`;
+}
+
+function mockShare(){
+  state.user.shared = true;
+  state.user.pushEarly = true;
+  toast('已开通提前 1 小时推送');
+  render();
+}
+function mockLogout(){
+  state.user = null;
+  toast('已退出');
+  render();
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  const app = $('#app');
+  let html = '';
+  if(state.screen==='home') html = homeView();
+  else if(state.screen==='detail') html = detailView();
+  else if(state.screen==='claimed') html = claimedView();
+  else if(state.screen==='settings') html = settingsView();
+  else if(state.screen==='admin') html = adminView();
+  else if(state.screen==='my') html = myView();
+  app.innerHTML = html;
+
+  document.querySelectorAll('.toolbar button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.go === state.screen);
+  });
+
+  // 交互绑定
+  app.querySelectorAll('[data-go]').forEach(el=>{
+    el.addEventListener('click',(e)=>{ e.stopPropagation(); state.screen = el.dataset.go; render(); });
+  });
+  app.querySelectorAll('.card[data-id]').forEach(el=>{
+    el.addEventListener('click',()=>{ state.id = el.dataset.id; state.screen='detail'; render(); });
+  });
+  const cb = document.getElementById('claim-btn');
+  if(cb){
+    cb.addEventListener('click',()=>{
+      const it = state.items.find(i=>i.id===state.id);
+      if(!it.claimed){ it.claimed = true; toast('已记录到「已领取」'); render();
+        setTimeout(()=>{ state.screen='claimed'; render(); }, 700); }
+      else toast('这条已在「已领取」列表');
+    });
+  }
+  app.querySelectorAll('[data-undo]').forEach(el=>{
+    el.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      const it = state.items.find(i=>i.id===el.dataset.undo);
+      it.claimed = false; toast('已撤销'); render();
+    });
+  });
+  app.querySelectorAll('[data-edit]').forEach(el=>{
+    el.addEventListener('click',()=>toast('真机上打开编辑表单'));
+  });
+}
+
+document.querySelectorAll('.toolbar button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    if (b.dataset.user) state.user = { ...MOCK_USER };
+    else if (b.dataset.go === 'my') state.user = null;
+    state.screen = b.dataset.go;
+    render();
+  });
+});
+
+// 支持 ?screen=detail&id=a2&user=1 直接定位（截图用）
+const q = new URLSearchParams(location.search);
+if(q.get('screen')) state.screen = q.get('screen');
+if(q.get('id')) state.id = q.get('id');
+if(q.get('user')) state.user = { ...MOCK_USER, shared: q.get('shared') !== '0', pushEarly: q.get('shared') !== '0' };
+render();
+</script>
+</body>
+</html>

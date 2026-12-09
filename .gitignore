@@ -1,0 +1,28 @@
+# 依赖 / 构建产物
+node_modules/
+build/
+*.xcarchive
+DerivedData/
+
+# 签名材料，绝不能进版本库
+sign/certs/
+sign/bin/
+*.p12
+*.mobileprovision
+*.cer
+*.ipa
+*.provisionprofile
+
+# 运行时数据（首次启动会自动生成示例数据）
+data/db.json
+data/devices.json
+public/ota/*.ipa
+
+# 截图
+shots/
+preview/shots/
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log

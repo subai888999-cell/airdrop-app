@@ -1,0 +1,59 @@
+name: Build unsigned IPA
+
+# 在 GitHub 上编译出未签名的 ipa，下载到本地后用 sign/resign.ps1 重签。
+# 不需要 Mac：跑在 GitHub 提供的 macOS 机器上。
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned archive)
+        run: |
+          set -euo pipefail
+          cd ios
+          xcodebuild \
+            -project AirdropApp.xcodeproj \
+            -scheme AirdropApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/AirdropApp.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_ENTITLEMENTS="" \
+            archive
+
+      - name: Package into .ipa
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$RUNNER_TEMP/AirdropApp.xcarchive/Products/Applications/AirdropApp.app" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          zip -qry AirdropApp-unsigned.ipa Payload
+          ls -lh AirdropApp-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AirdropApp-unsigned-ipa
+          path: ${{ runner.temp }}/AirdropApp-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,7 @@
+# 证书和签名产物不进版本库
+bin/
+certs/
+*.p12
+*.mobileprovision
+*.ipa
+*.cer
