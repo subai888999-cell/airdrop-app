@@ -22,7 +22,7 @@
   </div>
 
   <main class="list" id="content" style="padding-top:10px">
-    <div class="empty"><span class="emoji">⏳</span>加载中…</div>
+    <div class="empty"><span class="emoji">⏳</span><span data-i18n="common.loading">加载中…</span></div>
   </main>
 
   <nav class="tabbar">
@@ -49,24 +49,24 @@
 <div class="modal-mask" id="modal">
   <div class="modal-card">
     <div class="modal-close" id="modal-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
-    <h2 id="modal-title">注册</h2>
-    <p class="modal-sub" id="modal-sub">用户名 4-20 位，字母 + 数字</p>
+    <h2 id="modal-title" data-i18n="my.register">注册</h2>
+    <p class="modal-sub" id="modal-sub" data-i18n="auth.usernameHint">用户名 4-20 位，字母 + 数字</p>
 
     <div class="modal-tabs">
-      <button class="modal-tab active" data-mode="register">注册</button>
-      <button class="modal-tab" data-mode="login">登录</button>
+      <button class="modal-tab active" data-mode="register" data-i18n="my.register">注册</button>
+      <button class="modal-tab" data-mode="login" data-i18n="my.login">登录</button>
     </div>
 
     <div class="modal-field">
-      <label>用户名</label>
+      <label data-i18n="auth.username">用户名</label>
       <input type="text" id="in-username" placeholder="字母 + 数字，4-20 位" autocomplete="username" maxlength="20">
     </div>
     <div class="modal-field">
-      <label>密码</label>
+      <label data-i18n="auth.password">密码</label>
       <input type="password" id="in-password" placeholder="至少 8 位，字母 + 数字" autocomplete="current-password">
     </div>
 
-    <button class="btn btn-primary" id="modal-submit" style="margin-top:16px">注册</button>
+    <button class="btn btn-primary" id="modal-submit" style="margin-top:16px" data-i18n="my.register">注册</button>
     <div class="modal-err" id="modal-err"></div>
   </div>
 </div>

@@ -189,6 +189,9 @@
       'sheet.pendingToast': '已提交，等待到账',
       'my.pushNote': '关于推送',
       'my.pushNoteBody': '注册并分享一次后，每天 08:00 收到「明日空投预告」；没分享的注册用户，每天 09:00 收到「今日空投」。',
+      'claimed.hint': '继续加油，别忘了每天来看看',
+      'detail.safetyHtml': '<b>安全提示</b>：空投由项目方发放，本 App 仅提供信息，不保管资产，切勿透露助记词。',
+      'sheet.noteHtml': '提交后预计 <b>24 小时内</b> 到账，可在「已领取」查看进度',
     },
     en: {
       'nav.home': 'Home',
@@ -329,6 +332,9 @@
       'sheet.pendingToast': 'Submitted, awaiting transfer',
       'my.pushNote': 'About push',
       'my.pushNoteBody': 'Share once to get tomorrow\'s airdrops at 08:00. Without sharing, you get today\'s list at 09:00.',
+      'claimed.hint': 'Keep going, check back every day',
+      'detail.safetyHtml': '<b>Safety</b>: Airdrops are distributed by the projects. This app only provides information, never holds assets, and never asks for your seed phrase.',
+      'sheet.noteHtml': 'Arrives within <b>24 hours</b>, track it in "Claimed"',
     },
   };
 
@@ -371,6 +377,10 @@
       } else {
         el.textContent = val;
       }
+    });
+    // 含 HTML 标签的文案
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      el.innerHTML = t(el.getAttribute('data-i18n-html'));
     });
     // 语言按钮上的文字
     document.querySelectorAll('[data-lang-label]').forEach((el) => {

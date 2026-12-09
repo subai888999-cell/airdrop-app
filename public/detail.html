@@ -13,18 +13,18 @@
 <div class="shell has-safety">
   <header class="navbar">
     <a class="nav-btn" href="/" id="back-btn" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a>
-    <div class="nav-title">空投详情</div>
+    <div class="nav-title" data-i18n="detail.title">空投详情</div>
     <button class="nav-btn" id="share-btn" aria-label="分享"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.5"/><path d="M16 6.5L12 2.5l-4 4"/><path d="M12 2.5v13"/></svg></button>
   </header>
 
   <div class="detail-wrap" id="detail">
-    <div class="empty"><span class="emoji">⏳</span>加载中…</div>
+    <div class="empty"><span class="emoji">⏳</span><span data-i18n="common.loading">加载中…</span></div>
   </div>
 </div>
 
 <div class="safety">
   <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
-  <span><b>安全提示</b>：空投由项目方发放，本 App 仅提供信息，不保管资产，切勿透露助记词。</span>
+  <span data-i18n-html="detail.safetyHtml"><b>安全提示</b>：空投由项目方发放，本 App 仅提供信息，不保管资产，切勿透露助记词。</span>
 </div>
 
 <!-- 领取弹层：选网络 → 填地址 → 确认 -->
@@ -32,26 +32,26 @@
   <div class="claim-sheet">
     <div class="sheet-bar"></div>
     <div class="sheet-head">
-      <span id="sheet-title">领取空投</span>
+      <span id="sheet-title" data-i18n="sheet.title">领取空投</span>
       <button class="sheet-close" id="sheet-close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
 
     <div class="sheet-body">
-      <div class="sheet-label">选择收款网络</div>
+      <div class="sheet-label" data-i18n="sheet.network">选择收款网络</div>
       <div class="chain-grid" id="chain-grid"></div>
 
-      <div class="sheet-label" style="margin-top:18px">填写收款地址</div>
+      <div class="sheet-label" style="margin-top:18px" data-i18n="sheet.address">填写收款地址</div>
       <div class="addr-field">
-        <input type="text" id="addr-input" placeholder="粘贴或输入你的钱包地址"
+        <input type="text" id="addr-input" data-i18n="sheet.placeholder" data-i18n-attr="placeholder" placeholder="粘贴或输入你的钱包地址"
                autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <button class="addr-paste" id="addr-paste">粘贴</button>
+        <button class="addr-paste" id="addr-paste" data-i18n="sheet.paste">粘贴</button>
       </div>
-      <div class="sheet-hint" id="addr-hint">先选一个网络</div>
+      <div class="sheet-hint" id="addr-hint" data-i18n="sheet.pickFirst">先选一个网络</div>
 
       <div class="sheet-err" id="sheet-err"></div>
 
-      <button class="btn btn-primary" id="sheet-submit">确认领取</button>
-      <div class="sheet-note">提交后预计 <b>24 小时内</b> 到账，可在「已领取」查看进度</div>
+      <button class="btn btn-primary" id="sheet-submit" data-i18n="sheet.confirm">确认领取</button>
+      <div class="sheet-note" data-i18n-html="sheet.noteHtml">提交后预计 <b>24 小时内</b> 到账，可在「已领取」查看进度</div>
     </div>
   </div>
 </div>

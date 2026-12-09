@@ -753,6 +753,8 @@
     $('f-tag').value = item ? item.tag : '可直接领';
     $('f-deadline').value = item ? (item.deadline || '').slice(0, 16) : defaultDeadline();
     $('f-cost').value = item ? item.cost : '约 0.0005 ETH Gas · 3 分钟';
+    if ($('f-intro-en')) $('f-intro-en').value = item ? (item.introEn || '') : '';
+    if ($('f-cost-en')) $('f-cost-en').value = item ? (item.costEn || '') : '';
     $('f-intro').value = item ? item.intro : '';
     $('f-steps').value = item ? (item.steps || []).join('\n') : '';
     $('f-link').value = item ? item.link : '';
@@ -857,7 +859,9 @@
       tag: $('f-tag').value,
       deadline: $('f-deadline').value,
       intro: $('f-intro').value.trim(),
+      introEn: ($('f-intro-en') || {}).value ? $('f-intro-en').value.trim() : '',
       cost: $('f-cost').value.trim(),
+      costEn: ($('f-cost-en') || {}).value ? $('f-cost-en').value.trim() : '',
       steps: $('f-steps').value,
       link: $('f-link').value.trim(),
       pinned: pinnedOn,

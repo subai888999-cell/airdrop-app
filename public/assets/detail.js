@@ -161,6 +161,10 @@
       </div>`;
   }
 
+  function introText(it) {
+    return (lang() === 'en' && it.introEn) ? it.introEn : it.intro;
+  }
+
   function render(it) {
     document.title = it.title;
 
@@ -177,7 +181,7 @@
         </div>
       </div>
 
-      ${it.intro ? `<p class="intro">${escapeHtml(it.intro)}</p>` : ''}
+      ${introText(it) ? `<p class="intro">${escapeHtml(introText(it))}</p>` : ''}
 
       <div class="facts">
         <div class="fact">
@@ -190,7 +194,7 @@
         </div>
         <div class="fact">
           <div class="k">${t('detail.networkFee')}</div>
-          <div class="v">${escapeHtml(it.cost || '0 Gas')}</div>
+          <div class="v">${escapeHtml(lang() === 'en' && it.costEn ? it.costEn : (it.cost || '0 Gas'))}</div>
         </div>
       </div>
 
