@@ -7,13 +7,14 @@
 <title>空投详情</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232f5bea'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>A</text></svg>">
 <link rel="stylesheet" href="/assets/style.css">
+  <script>(function(){try{var t=localStorage.getItem('airdrop_theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 </head>
 <body>
 <div class="shell has-safety">
   <header class="navbar">
-    <a class="nav-btn" href="/" id="back-btn" aria-label="返回">←</a>
+    <a class="nav-btn" href="/" id="back-btn" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a>
     <div class="nav-title">空投详情</div>
-    <button class="nav-btn" id="share-btn" aria-label="分享">⤴</button>
+    <button class="nav-btn" id="share-btn" aria-label="分享"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.5"/><path d="M16 6.5L12 2.5l-4 4"/><path d="M12 2.5v13"/></svg></button>
   </header>
 
   <div class="detail-wrap" id="detail">
@@ -22,7 +23,7 @@
 </div>
 
 <div class="safety">
-  <span class="ico">⚠️</span>
+  <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
   <span><b>安全提示</b>：空投由项目方发放，本 App 仅提供信息，不保管资产，切勿透露助记词。</span>
 </div>
 
@@ -32,7 +33,7 @@
     <div class="sheet-bar"></div>
     <div class="sheet-head">
       <span id="sheet-title">领取空投</span>
-      <button class="sheet-close" id="sheet-close" aria-label="关闭">✕</button>
+      <button class="sheet-close" id="sheet-close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
 
     <div class="sheet-body">

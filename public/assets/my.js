@@ -1,6 +1,6 @@
 /* 我的 */
 (function () {
-  const { api, escapeHtml, toast, copyText, token, currentUser, setAuth, logout } = window.App;
+  const { api, escapeHtml, toast, copyText, token, currentUser, setAuth, logout, ICONS } = window.App;
 
   const contentEl = document.getElementById('content');
   const modal = document.getElementById('modal');
@@ -79,7 +79,7 @@
   function guestView() {
     return `
       <div class="auth-hero">
-        <div class="auth-avatar">👤</div>
+        <div class="auth-avatar">${ICONS.user}</div>
         <h2>还没有账号</h2>
         <p>注册后可以分享链接，提前收到空投信息</p>
         <div class="auth-actions">
@@ -141,10 +141,10 @@
       </div>
 
       <a class="my-row" href="/claimed">
-        <span class="my-row-icon">☑︎</span>
+        <span class="my-row-icon">${ICONS.check}</span>
         <span class="my-row-text">我的已领取</span>
         <span class="my-row-value" id="claimed-count">${state.claimedCount} 条</span>
-        <span class="my-row-arrow">›</span>
+        <span class="my-row-arrow">${ICONS.right}</span>
       </a>
 
       <div class="share-block">
@@ -260,7 +260,7 @@
       }
       render();
     } catch (e) {
-      contentEl.innerHTML = `<div class="empty"><span class="emoji">⚠️</span>加载失败：${escapeHtml(e.message)}</div>`;
+      contentEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>加载失败：${escapeHtml(e.message)}</div>`;
     }
   }
 

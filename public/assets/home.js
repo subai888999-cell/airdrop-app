@@ -1,24 +1,24 @@
 /* 首页 —— 今日空投 */
 (function () {
-  const { api, iconHTML, escapeHtml, dateLabel, deadlineText, tagClass, toast } = window.App;
+  const { api, iconHTML, escapeHtml, dateLabel, deadlineText, tagClass, toast, ICONS } = window.App;
 
   const listEl = document.getElementById('list');
   const bannerEl = document.getElementById('banner-text');
-  const dateEl = document.getElementById('today-label');
 
-  dateEl.textContent = dateLabel(new Date());
+  const bannerIcon = document.getElementById('banner-icon');
+  if (bannerIcon) bannerIcon.innerHTML = ICONS.gift;
 
   function cardHTML(item) {
     const expiredCls = item.expired ? ' is-expired' : '';
     const tag = expiredCls
       ? '<span class="tag tag-expired">已过期</span>'
-      : `<span class="tag ${tagClass(item.tag)}">${item.tag.includes('直接') ? '✓ ' : '⚡ '}${escapeHtml(item.tag)}</span>`;
+      : `<span class="tag ${tagClass(item.tag)}">${escapeHtml(item.tag)}</span>`;
 
     const ddl = item.expired
       ? '<span class="deadline">已结束</span>'
-      : `<span class="deadline ${item.deadline && deadlineText(item.deadline).indexOf('今晚') >= 0 ? 'urgent' : ''}">⏰ ${escapeHtml(deadlineText(item.deadline))}</span>`;
+      : `<span class="deadline ${item.deadline && deadlineText(item.deadline).indexOf('今晚') >= 0 ? 'urgent' : ''}">${ICONS.clock}<span>${escapeHtml(deadlineText(item.deadline))}</span></span>`;
 
-    const claimedPill = item.claimed ? '<span class="claimed-pill">✓ 已领取</span>' : '';
+    const claimedPill = item.claimed ? '<span class="claimed-pill">${ICONS.check}<span>已领取</span></span>' : '';
     const pin = item.pinned ? '<span class="pin-badge">置顶</span>' : '';
 
     return `
@@ -49,7 +49,7 @@
 
     if (!items.length) {
       bannerEl.textContent = '今日暂无空投';
-      listEl.innerHTML = `<div class="empty"><span class="emoji">🌤</span>今天还没有可领的空投<br>晚点再来看看，每天都有更新</div>`;
+      listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.inbox}</span>今天还没有可领的空投<br>晚点再来看看，每天都有更新</div>`;
       return;
     }
 
@@ -71,7 +71,7 @@
   api('/api/bootstrap')
     .then(render)
     .catch((e) => {
-      listEl.innerHTML = `<div class="empty"><span class="emoji">⚠️</span>加载失败：${escapeHtml(e.message)}<br><small>请确认服务已启动</small></div>`;
+      listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>加载失败：${escapeHtml(e.message)}<br><small>请确认服务已启动</small></div>`;
     });
 
   // 从详情页返回时刷新状态

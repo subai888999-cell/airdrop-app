@@ -1,6 +1,6 @@
 /* 已领取页 */
 (function () {
-  const { api, iconHTML, escapeHtml, deadlineText, toast } = window.App;
+  const { api, iconHTML, escapeHtml, deadlineText, toast, ICONS } = window.App;
 
   const listEl = document.getElementById('list');
   const countEl = document.getElementById('month-count');
@@ -30,7 +30,7 @@
       : `本月共记录 ${monthCount} 条，累计 ${(data.claimed || []).length} 条`;
 
     if (!items.length) {
-      listEl.innerHTML = `<div class="empty"><span class="emoji">🗂</span>还没有领取记录<br><a href="/" style="color:var(--blue);font-weight:700">去今日空投 →</a></div>`;
+      listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.inbox}</span>还没有领取记录<br><a href="/" style="color:var(--blue);font-weight:700">去今日空投 ${ICONS.arrow}</a></div>`;
       return;
     }
 
@@ -42,7 +42,7 @@
         <div class="card-head">
           ${iconHTML(item)}
           <div class="card-body">
-            <h3 class="card-title">${escapeHtml(item.title)} <span class="claimed-pill">✓ 已领</span></h3>
+            <h3 class="card-title">${escapeHtml(item.title)} <span class="claimed-pill">${ICONS.check}<span>已领</span></span></h3>
             <div class="meta-row">
               <span class="reward"><small>预估</small> ${escapeHtml(item.reward)}</span>
               <span class="deadline">${item.expired ? '已结束' : escapeHtml(deadlineText(item.deadline))}</span>
@@ -50,7 +50,6 @@
           </div>
         </div>
         <div class="claimed-time">${escapeHtml(fmtTime(claimedMap.get(item.id) || item.updatedAt))}
-          <button class="mini-btn" data-undo="${item.id}" style="float:right;padding:3px 9px;font-size:11.5px">撤销</button>
         </div>
       </article>`).join('');
 
@@ -61,28 +60,13 @@
       });
     });
 
-    listEl.querySelectorAll('[data-undo]').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const id = btn.dataset.undo;
-        btn.disabled = true;
-        try {
-          await api('/api/claimed/' + encodeURIComponent(id), { method: 'DELETE' });
-          toast('已撤销');
-          load();
-        } catch (err) {
-          btn.disabled = false;
-          toast('撤销失败：' + err.message);
-        }
-      });
-    });
   }
 
   function load() {
     api('/api/bootstrap')
       .then(render)
       .catch((e) => {
-        listEl.innerHTML = `<div class="empty"><span class="emoji">⚠️</span>加载失败：${escapeHtml(e.message)}</div>`;
+        listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>加载失败：${escapeHtml(e.message)}</div>`;
       });
   }
 

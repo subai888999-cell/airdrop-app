@@ -8,16 +8,19 @@
 <title>今日空投</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232f5bea'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>A</text></svg>">
 <link rel="stylesheet" href="/assets/style.css">
+  <script>(function(){try{var t=localStorage.getItem('airdrop_theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 </head>
 <body>
 <div class="shell">
   <header class="hero">
-    <div class="banner" id="banner">
-      <span class="banner-icon">🎁</span>
-      <span id="banner-text">今日 0 个可领</span>
+    <div class="hero-top">
+      <div class="banner" id="banner">
+        <span class="banner-icon" id="banner-icon"></span>
+        <span id="banner-text">今日 0 个可领</span>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" aria-label="切换深色模式"></button>
     </div>
     <h1>今日空投</h1>
-    <div class="sub" id="today-label">—</div>
   </header>
 
   <main class="list" id="list">
@@ -26,15 +29,15 @@
 
   <nav class="tabbar">
     <a class="tab active" href="/">
-      <span class="ico">🎁</span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><rect x="2" y="7" width="20" height="5" rx="1.2"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>
       <span>首页</span>
     </a>
     <a class="tab" href="/claimed">
-      <span class="ico">☑︎</span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg></span>
       <span>已领取</span>
     </a>
     <a class="tab" href="/my">
-      <span class="ico">👤</span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
       <span>我的</span>
     </a>
   </nav>

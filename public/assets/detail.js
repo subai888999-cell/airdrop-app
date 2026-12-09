@@ -1,6 +1,6 @@
 /* 详情页 */
 (function () {
-  const { api, iconHTML, escapeHtml, deadlineText, deadlineShort, toast } = window.App;
+  const { api, iconHTML, escapeHtml, deadlineText, deadlineShort, toast, ICONS, copyText } = window.App;
 
   const id = new URLSearchParams(location.search).get('id');
   const wrapEl = document.getElementById('detail');
@@ -23,7 +23,7 @@
   document.getElementById('share-btn').addEventListener('click', async () => {
     try {
       if (navigator.share) await navigator.share({ title: document.title, url: location.href });
-      else { await App.copyText(location.href); toast('链接已复制'); }
+      else { await copyText(location.href); toast('链接已复制'); }
     } catch (e) { /* 取消 */ }
   });
 
@@ -151,7 +151,7 @@
     return `
       <div class="req-card ${s.cls}">
         <div class="req-head">
-          <span class="req-icon">${req.status === 'paid' ? '✓' : req.status === 'rejected' ? '!' : '⏳'}</span>
+          <span class="req-icon">${req.status === 'paid' ? ICONS.check : req.status === 'rejected' ? ICONS.alert : ICONS.hourglass}</span>
           <span class="req-title">${escapeHtml(s.text)}</span>
         </div>
         <div class="req-row"><span>收款网络</span><b>${escapeHtml(req.chainLabel || req.chain)}</b></div>
@@ -206,12 +206,9 @@
         ${it.expired
           ? `<button class="btn btn-expired" disabled>已过截止时间</button>`
           : hasReq
-            ? `<button class="btn btn-done" id="claim-btn">✓ 已提交领取</button>`
-            : `<button class="btn btn-primary" id="claim-btn">立即领取 <span>→</span></button>`}
+            ? `<button class="btn btn-done" id="claim-btn">${ICONS.check}<span>已提交领取</span></button>`
+            : `<button class="btn btn-primary" id="claim-btn"><span>立即领取</span>${ICONS.arrow}</button>`}
       </div>
-
-      ${it.link ? `<a class="official-link" href="${escapeHtml(it.link)}" target="_blank" rel="noopener noreferrer">
-        去项目官网查看 <span>↗</span></a>` : ''}
     `;
 
     const btn = document.getElementById('claim-btn');
@@ -224,7 +221,7 @@
   }
 
   if (!id) {
-    wrapEl.innerHTML = '<div class="empty"><span class="emoji">🤔</span>缺少空投 ID</div>';
+    wrapEl.innerHTML = '<div class="empty"><span class="emoji">${ICONS.inbox}</span>缺少空投 ID</div>';
   } else {
     api('/api/airdrops/' + encodeURIComponent(id))
       .then((it) => {
@@ -236,7 +233,7 @@
         }
       })
       .catch((e) => {
-        wrapEl.innerHTML = `<div class="empty"><span class="emoji">⚠️</span>${escapeHtml(e.message === '请求失败 404' ? '这条空投不存在或已下架' : e.message)}</div>`;
+        wrapEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>${escapeHtml(e.message === '请求失败 404' ? '这条空投不存在或已下架' : e.message)}</div>`;
       });
   }
 })();

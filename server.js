@@ -232,8 +232,10 @@ function publicState(req) {
   const mine = db.claimed.filter((c) => (c.owner || 'anon') === owner);
   const claimedIds = new Set(mine.map((c) => c.airdropId));
   const visible = db.airdrops.filter((a) => !a.hidden).map((a) => decorate(a, claimedIds));
-  const list = sortForHome(visible);
-  const live = list.filter((a) => !a.expired);
+  const all = sortForHome(visible);
+  // 首页只显示还没领过的；已领取的进「已领取」页
+  const list = all.filter((a) => !a.claimed);
+  const live = all.filter((a) => !a.expired);
   const unclaimedLive = live.filter((a) => !a.claimed);
   const maxReward = live.length ? Math.max(...live.map((a) => a.rewardMax)) : 0;
   // 今日可领条目的预估上限累加，比如 $40 + $40 + $25 = $105
