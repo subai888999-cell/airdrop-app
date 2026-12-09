@@ -60,7 +60,6 @@
     chainGrid.innerHTML = chains.map((c) => `
       <button class="chain-item ${pickedChain === c.key ? 'on' : ''}" data-chain="${c.key}">
         <span class="cn">${escapeHtml(c.label)}</span>
-        <span class="ck">${escapeHtml(c.key)}</span>
       </button>`).join('');
 
     chainGrid.querySelectorAll('[data-chain]').forEach((b) => {
@@ -80,11 +79,13 @@
 
   // 前端先做一遍格式校验，规则和服务端一致
   const RES = {
-    ETH: /^0x[a-fA-F0-9]{40}$/,
-    BSC: /^0x[a-fA-F0-9]{40}$/,
     TRC20: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,
-    SOL: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
-    BTC: /^(1|3|bc1)[a-zA-HJ-NP-Za-km-z]{25,62}$/,
+    ERC20: /^0x[a-fA-F0-9]{40}$/,
+    BEP20: /^0x[a-fA-F0-9]{40}$/,
+    SPL: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
+    Arbitrum: /^0x[a-fA-F0-9]{40}$/,
+    TON: /^((EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}|-?\d+:[0-9a-fA-F]{64})$/,
+    BTC: /^(bc1[a-z0-9]{20,60}|[13][1-9A-HJ-NP-Za-km-z]{24,34})$/,
   };
 
   function validate() {

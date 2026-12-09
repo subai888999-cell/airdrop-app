@@ -28,11 +28,13 @@ const MAX_BODY = 12 * 1024 * 1024; // 12MB，够放 base64 图标
 
 // ---------------------------------------------------------------- 收币网络
 const CHAINS = {
-  ETH:   { label: 'ETH · ERC20',   re: /^0x[a-fA-F0-9]{40}$/,                 hint: '0x 开头的 42 位地址' },
-  BSC:   { label: 'BSC · BEP20',   re: /^0x[a-fA-F0-9]{40}$/,                 hint: '0x 开头的 42 位地址' },
-  TRC20: { label: 'USDT · TRC20',  re: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,         hint: 'T 开头的 34 位地址' },
-  SOL:   { label: 'SOL',           re: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,       hint: '32-44 位地址' },
-  BTC:   { label: 'BTC',           re: /^(1|3|bc1)[a-zA-HJ-NP-Za-km-z]{25,62}$/, hint: '1 / 3 / bc1 开头' },
+  TRC20:    { label: 'TRC20',    re: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,              hint: 'T 开头的 34 位地址' },
+  ERC20:    { label: 'ERC20',    re: /^0x[a-fA-F0-9]{40}$/,                      hint: '0x 开头的 42 位地址' },
+  BEP20:    { label: 'BEP20',    re: /^0x[a-fA-F0-9]{40}$/,                      hint: '0x 开头的 42 位地址' },
+  SPL:      { label: 'SPL',      re: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,            hint: '32-44 位 Solana 地址' },
+  Arbitrum: { label: 'Arbitrum', re: /^0x[a-fA-F0-9]{40}$/,                      hint: '0x 开头的 42 位地址' },
+  TON:      { label: 'TON',      re: /^((EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}|-?\d+:[0-9a-fA-F]{64})$/, hint: 'EQ / UQ 开头的 48 位地址' },
+  BTC:      { label: 'BTC',      re: /^(bc1[a-z0-9]{20,60}|[13][1-9A-HJ-NP-Za-km-z]{24,34})$/, hint: '1 / 3 / bc1 开头' },
 };
 
 const MIME = {
@@ -422,13 +424,15 @@ async function handleApi(req, res, url) {
     const body = await readBody(req);
     const db = readDb();
     const airdropId = String(body.airdropId || '');
-    const chain = String(body.chain || '').toUpperCase();
+    const chainRaw = String(body.chain || '').trim();
     const address = String(body.address || '').trim();
 
     const air = db.airdrops.find((a) => a.id === airdropId);
     if (!air || air.hidden) return json(res, 404, { error: 'NOT_FOUND', message: '这条空投不存在' });
     if (isExpired(air)) return json(res, 400, { error: 'EXPIRED', message: '这条空投已经截止了' });
 
+    // 网络名大小写都认：Arbitrum / arbitrum 都行
+    const chain = [chainRaw, chainRaw.toUpperCase(), chainRaw.toLowerCase()].find((k) => CHAINS[k]) || chainRaw;
     const net = CHAINS[chain];
     if (!net) return json(res, 400, { error: 'VALIDATION', message: '请选择收币网络' });
     if (!address) return json(res, 400, { error: 'VALIDATION', message: '请填写钱包地址' });

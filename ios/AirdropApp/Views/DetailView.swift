@@ -234,11 +234,13 @@ struct ClaimSheet: View {
     @State private var busy = false
 
     private let rules: [String: String] = [
-        "ETH": "^0x[a-fA-F0-9]{40}$",
-        "BSC": "^0x[a-fA-F0-9]{40}$",
         "TRC20": "^T[1-9A-HJ-NP-Za-km-z]{33}$",
-        "SOL": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
-        "BTC": "^(1|3|bc1)[a-zA-HJ-NP-Za-km-z]{25,62}$",
+        "ERC20": "^0x[a-fA-F0-9]{40}$",
+        "BEP20": "^0x[a-fA-F0-9]{40}$",
+        "SPL": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+        "Arbitrum": "^0x[a-fA-F0-9]{40}$",
+        "TON": "^((EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}|-?\\d+:[0-9a-fA-F]{64})$",
+        "BTC": "^(bc1[a-z0-9]{20,60}|[13][1-9A-HJ-NP-Za-km-z]{24,34})$",
     ]
 
     private var currentChain: Chain? { chains.first { $0.key == picked } }
@@ -258,28 +260,22 @@ struct ClaimSheet: View {
                         .foregroundStyle(Theme.ink2)
                         .padding(.bottom, 9)
 
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
                               spacing: 8) {
                         ForEach(chains) { c in
                             Button {
                                 picked = c.key
                                 error = nil
                             } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(c.label)
-                                        .font(.system(size: 13.5, weight: .bold))
-                                        .foregroundStyle(picked == c.key ? Theme.blue : Theme.ink)
-                                    Text(c.key)
-                                        .font(.system(size: 11, weight: .semibold))
-                                        .foregroundStyle(Theme.ink3)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 11)
-                                .background(picked == c.key ? Theme.blueSoft : Color(hex: 0xFBFCFE))
-                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .stroke(picked == c.key ? Theme.blue : Theme.line, lineWidth: 1.5))
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                Text(c.label)
+                                    .font(.system(size: 13.5, weight: .bold))
+                                    .foregroundStyle(picked == c.key ? Theme.blue : Theme.ink)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 13)
+                                    .background(picked == c.key ? Theme.blueSoft : Color(hex: 0xFBFCFE))
+                                    .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                        .stroke(picked == c.key ? Theme.blue : Theme.line, lineWidth: 1.5))
+                                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                             }
                             .buttonStyle(.plain)
                         }

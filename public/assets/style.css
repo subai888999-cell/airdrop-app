@@ -680,21 +680,18 @@ img { display: block; }
 
 .sheet-label { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 9px; }
 
-.chain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* 网络选择：3 列紧凑（只有网络名，无货币前缀） */
+.chain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .chain-item {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 11px 12px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 13px 6px; border-radius: 11px;
   border: 1.5px solid var(--line); background: #fbfcfe;
-  font-family: inherit; text-align: left; cursor: pointer;
-  transition: all .14s;
+  font-family: inherit; cursor: pointer; transition: all .14s;
 }
 .chain-item .cn { font-size: 13.5px; font-weight: 700; color: var(--ink); }
-.chain-item .ck { font-size: 11px; color: var(--ink-3); font-weight: 600; }
-.chain-item.on {
-  border-color: var(--blue); background: var(--blue-soft);
-}
+.chain-item.on { border-color: var(--blue); background: var(--blue-soft); }
 .chain-item.on .cn { color: var(--blue); }
-
+.chain-item:active { transform: scale(.97); }
 .addr-field {
   display: flex; align-items: center; gap: 8px;
   border: 1.5px solid var(--line); border-radius: 12px; background: #fbfcfe;
