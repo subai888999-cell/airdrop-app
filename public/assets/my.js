@@ -265,17 +265,6 @@
   }
 
 
-  // 语言切换
-  (function () {
-    const row = document.getElementById('lang-row');
-    const icon = document.getElementById('lang-icon');
-    if (icon) icon.innerHTML = ICONS.settings;
-    if (!row) return;
-    row.addEventListener('click', () => {
-      setLang(lang() === 'zh' ? 'en' : 'zh');
-      location.reload();   // 最简单可靠：整页刷新
-    });
-  })();
 
   load();
   window.addEventListener('focus', load);

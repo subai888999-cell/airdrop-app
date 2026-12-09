@@ -620,6 +620,42 @@
     });
   }
 
+  // ---------------------------------------------------------------- 语言切换按钮
+  const LANG_META = {
+    zh: { flag: '\u{1F1E8}\u{1F1F3}', name: '\u4E2D\u6587' },
+    en: { flag: '\u{1F1FA}\u{1F1F8}', name: 'English' },
+  };
+
+  function updateLangToggle() {
+    const btn = document.getElementById('lang-toggle');
+    if (!btn) return;
+    const cur = lang();
+    btn.textContent = cur === 'zh' ? '中' : 'EN';
+    btn.title = (LANG_META[cur] || LANG_META.zh).name;
+    // 弹层里的勾选状态
+    document.querySelectorAll('[data-check]').forEach((el) => {
+      el.textContent = el.getAttribute('data-check') === lang() ? '\u2713' : '';
+    });
+  }
+
+  function initLangToggle() {
+    const btn = document.getElementById('lang-toggle');
+    const mask = document.getElementById('lang-mask');
+    updateLangToggle();
+    if (btn && mask) {
+      btn.addEventListener('click', () => { updateLangToggle(); mask.classList.add('open'); });
+      mask.addEventListener('click', (e) => { if (e.target === mask) mask.classList.remove('open'); });
+      mask.querySelectorAll('[data-lang]').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const l = opt.getAttribute('data-lang');
+          if (l === lang()) { mask.classList.remove('open'); return; }
+          setLang(l);
+          location.reload();
+        });
+      });
+    }
+  }
+
   // ---------------------------------------------------------------- 底部 Tab
   function tabbarHTML(active) {
     const tabs = [
@@ -644,12 +680,13 @@
     tagClass, toast, parseDeadline, copyText,
     token, currentUser, setAuth, logout, ICONS, toggleTheme, initTheme, currentTheme, applyTheme, updateThemeButton,
     reportVisitOnce, detectDevice, tabbarHTML, mountTabbar, initTabIcons,
-    lang, setLang, t, applyI18n, DICT,
+    lang, setLang, t, applyI18n, DICT, updateLangToggle,
   };
 
   // 每个页面加载时自动上报一次（只在第一次）
   initTheme();
   initTabIcons();
+  initLangToggle();
   applyI18n();
   document.addEventListener('click', (e) => {
     if (e.target.closest('#theme-toggle')) { e.preventDefault(); toggleTheme(); }
