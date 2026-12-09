@@ -109,7 +109,7 @@ const created = [];
   const claimedBefore = (await api('/api/bootstrap')).data.claimed.length;
   const claimReq = await api('/api/claim-request', {
     method: 'POST',
-    body: JSON.stringify({ airdropId: f.id, chain: 'ETH', address: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb1' }),
+    body: JSON.stringify({ airdropId: f.id, chain: 'ERC20', address: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb1' }),
   });
   const afterClaim = await api('/api/bootstrap');
   const target = afterClaim.data.airdrops.find(x => x.id === f.id);
