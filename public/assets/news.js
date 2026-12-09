@@ -32,7 +32,7 @@
 
   /** 中文模式优先用译文，没有就用英文原文 */
   function titleOf(it) {
-    return lang() === 'zh' ? (it.titleZh || it.title) : it.title;
+    return it.title;
   }
 
   function cardHTML(it) {
@@ -48,7 +48,7 @@
         <div class="news-body">
           <div class="txt">
             <div class="news-title">${escapeHtml(titleOf(it))}</div>
-            ${lang() === 'en' && it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ''}
+            ${it.summary ? `<div class="news-summary">${escapeHtml(it.summary)}</div>` : ''}
           </div>
           ${thumb}
         </div>
@@ -79,7 +79,7 @@
 
   function load(force) {
     listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.hourglass}</span>${t('news.loading')}</div>`;
-    api('/api/news' + (force ? '?refresh=1' : ''))
+    api('/api/news?lang=' + lang() + (force ? '&refresh=1' : ''))
       .then(render)
       .catch((e) => {
         listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.alert}</span>

@@ -349,13 +349,14 @@ async function handleApi(req, res, url) {
   // ---------------- 加密新闻资讯 ----------------
   if (p === '/api/news' && m === 'GET') {
     const q = new URL(req.url, 'http://x').searchParams;
-    if (q.get('refresh') === '1') await news.refresh(true);
-    let cache = news.readCache();
+    const lng = q.get('lang') === 'en' ? 'en' : 'zh';
+    if (q.get('refresh') === '1') await news.refresh();
+    let cache = news.readCache(lng);
     if (!cache || !cache.items || !cache.items.length) {
       await news.refresh();
-      cache = news.readCache();
+      cache = news.readCache(lng);
     }
-    return json(res, 200, cache || { items: [], count: 0, updatedAt: null, sources: [] });
+    return json(res, 200, cache || { lang: lng, items: [], count: 0, updatedAt: null, sources: [] });
   }
 
   // 当前用户该收到的预告
