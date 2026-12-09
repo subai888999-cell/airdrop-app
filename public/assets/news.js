@@ -60,14 +60,14 @@
     items = data.items || [];
 
     if (!items.length) {
-      bannerEl.textContent = t('news.empty');
+      if (bannerEl) bannerEl.textContent = t('news.empty');
       listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.inbox}</span>
         ${t('news.empty')}<br><small style="color:var(--ink-3)">${t('news.pullHint')}</small></div>`;
       return;
     }
 
     const srcNames = [...new Set(items.map((i) => i.source))];
-    bannerEl.innerHTML = t('news.banner', { n: '<b>' + items.length + '</b>', s: srcNames.length });
+    if (bannerEl) bannerEl.innerHTML = t('news.banner', { n: '<b>' + items.length + '</b>', s: srcNames.length });
 
     const updated = data.updatedAt ? new Date(data.updatedAt) : null;
     updatedEl.textContent = (updated && !isNaN(updated.getTime()))
