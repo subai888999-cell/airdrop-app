@@ -14,7 +14,8 @@
   }
 
   function render(data) {
-    const items = (data.airdrops || []).filter((a) => a.claimed);
+    // 首页已过滤掉已领取的条目，这里用后端单独给的 claimedItems
+    const items = data.claimedItems || (data.airdrops || []).filter((a) => a.claimed);
     const claimedMap = new Map((data.claimed || []).map((c) => [c.airdropId, c.claimedAt]));
 
     // 本月统计
@@ -27,10 +28,10 @@
     countEl.textContent = monthCount;
     hintEl.textContent = monthCount === 0
       ? '这个月还没有记录，去今日空投看看吧'
-      : `本月共记录 ${monthCount} 条，累计 ${(data.claimed || []).length} 条`;
+      : `本月共记录 ${monthCount} 条，累计 ${items.length} 条`;
 
     if (!items.length) {
-      listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.inbox}</span>还没有领取记录<br><a href="/" style="color:var(--blue);font-weight:700">去今日空投 ${ICONS.arrow}</a></div>`;
+      listEl.innerHTML = `<div class="empty"><span class="emoji">${ICONS.inbox}</span>还没有领取记录<br><a href="/" style="color:var(--blue);font-weight:700">去今日空投</a></div>`;
       return;
     }
 

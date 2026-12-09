@@ -240,6 +240,8 @@ function publicState(req) {
   const maxReward = live.length ? Math.max(...live.map((a) => a.rewardMax)) : 0;
   // 今日可领条目的预估上限累加，比如 $40 + $40 + $25 = $105
   const totalReward = Math.round(live.reduce((s, a) => s + (a.rewardMax || 0), 0));
+  // 已领取的空投完整数据（首页已过滤掉它们，但「已领取」页要用）
+  const claimedItems = all.filter((a) => a.claimed);
   return {
     serverTime: nowISO(),
     stats: {
@@ -249,6 +251,7 @@ function publicState(req) {
       totalToday: live.length,
     },
     airdrops: list,
+    claimedItems,
     claimed: mine.slice().sort((a, b) => String(b.claimedAt).localeCompare(String(a.claimedAt))),
     user: user ? auth.maskUser(user) : null,
     settings: {
