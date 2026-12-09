@@ -26,3 +26,7 @@ preview/shots/
 .DS_Store
 Thumbs.db
 *.log
+
+# 部署产物
+deploy/data/
+deploy/.env

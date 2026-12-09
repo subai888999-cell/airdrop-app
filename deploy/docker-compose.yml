@@ -1,0 +1,43 @@
+# 空投 App · 隔离部署
+#
+# 要点：
+#   1. 只监听 127.0.0.1:5178 —— 公网访问不到，必须经 nginx 转发
+#   2. 容器名、网络名都带 airdrop 前缀，和你已有的容器互不干扰
+#   3. 数据挂在宿主机 ./data，重建容器不丢
+#
+# 用法：
+#   cd /opt/airdrop/deploy
+#   cp .env.example .env      # 改端口和口令
+#   docker compose up -d --build
+#   docker compose logs -f
+
+services:
+  airdrop:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: airdrop-app:latest
+    container_name: airdrop-app
+    restart: unless-stopped
+    ports:
+      # 只绑本地回环，外部访问走 nginx
+      - "127.0.0.1:${AIRDROP_PORT:-5178}:5178"
+    environment:
+      - PORT=5178
+      - HOST=0.0.0.0
+      - ADMIN_KEY=${AIRDROP_ADMIN_KEY:-admin888}
+      - TZ=${TZ:-Asia/Shanghai}
+    volumes:
+      - ./data:/app/data
+    networks:
+      - airdrop-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  airdrop-net:
+    name: airdrop-net
+    driver: bridge
