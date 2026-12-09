@@ -573,11 +573,14 @@ async function handleApi(req, res, url) {
     if (p === '/api/admin/devices' && m === 'GET') {
       const db = readDb();
       const userMap = new Map(db.users.map((u) => [u.id, u.username]));
-      const devices = db.devices.map((d) => ({
-        ...d,
-        registered: !!d.userId,
-        username: d.userId ? (userMap.get(d.userId) || '已注销') : null,
-      })).sort((a, b) => String(b.firstOpenAt).localeCompare(String(a.firstOpenAt)));
+      const devices = db.devices.map((d) => {
+        const stillExists = !!d.userId && userMap.has(d.userId);
+        return {
+          ...d,
+          registered: stillExists,
+          username: stillExists ? userMap.get(d.userId) : null,
+        };
+      }).sort((a, b) => String(b.firstOpenAt).localeCompare(String(a.firstOpenAt)));
       return json(res, 200, { devices, total: devices.length });
     }
 

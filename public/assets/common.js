@@ -91,6 +91,8 @@
 
   async function reportVisitOnce() {
     if (localStorage.getItem(VISIT_KEY)) return;
+    // 管理页面是管理员在用，不算用户设备，不上报
+    if (/^\/(admin|devices\.html)/.test(location.pathname)) return;
     try {
       const info = detectDevice();
       const t = token();

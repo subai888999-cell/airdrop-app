@@ -179,8 +179,9 @@ let uid = null;
     visitSrc.includes('model:') && visitSrc.includes('os:') && !visitSrc.includes('idfa'),
     'iOS 用 DeviceInfo.modelName + osName，Web 用 UA 解析');
 
+  const devAdminJs = read('public/assets/admin.js');
   rec('新增2 采集', '2.5', '后台设备列表显示：机型/系统/IP/地区/首次打开/是否注册',
-    read('public/admin.html').includes('首次打开') && read('public/assets/admin.js').includes('registered'),
+    devAdminJs.includes('首次打开') && devAdminJs.includes('registered') && devAdminJs.includes('未注册'),
     '表头：机型 / 系统 / IP / 地区 / 首次打开 / 注册状态；未注册显示「未注册」，已注册显示「已注册 · 用户名」');
 
   // ══════════ 新增 3：通用链接框

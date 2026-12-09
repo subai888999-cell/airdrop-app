@@ -3,250 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>空投后台管理</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2312172b'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>A</text></svg>">
-<link rel="stylesheet" href="/assets/style.css">
-<style>
-  .admin-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
-  .admin-tabs button {
-    border: 1px solid var(--line); background: #fff; color: var(--ink-2);
-    border-radius: 11px; padding: 9px 16px; font-size: 13.5px; font-weight: 700;
-    font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-  }
-  .admin-tabs button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
-  .tab-panel.hidden { display: none; }
-  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .data-table th, .data-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
-  .data-table th { font-size: 12px; color: var(--ink-3); font-weight: 700; background: #fbfcfe; }
-  .data-table tr:last-child td { border-bottom: none; }
-  .data-table td.mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
-  .empty-row { text-align: center; color: var(--ink-3); padding: 30px 0; font-size: 13px; }
-  .pwd-result {
-    margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--green-soft);
-    color: #0b7a3d; font-size: 13px; display: none;
-  }
-  .pwd-result.show { display: block; }
-  .pwd-result code { background: #fff; padding: 2px 8px; border-radius: 6px; font-size: 14px; font-weight: 700; }
-  .link-preview {
-    margin-top: 10px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px;
-    background: #fbfcfe; font-size: 12.5px; color: var(--ink2); word-break: break-all;
-    font-family: ui-monospace, Consolas, monospace;
-  }
-</style>
+<title>空投后台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230d1117'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>A</text></svg>">
+<link rel="stylesheet" href="/assets/admin.css">
 </head>
 <body class="admin-body">
 
-<!-- 口令门 -->
-<div class="gate" id="gate">
-  <div class="gate-box">
-    <h2>进入后台</h2>
-    <p>输入后台口令（默认 <code>admin888</code>，可在 server.js 里改）</p>
-    <input type="password" id="gate-key" placeholder="后台口令" autocomplete="current-password">
+<!-- ================= 登录门 ================= -->
+<div class="bd-gate" id="gate">
+  <div class="box">
+    <h2>空投后台</h2>
+    <p>输入管理口令进入（默认 <code>admin888</code>）</p>
+    <input type="password" id="gate-key" placeholder="管理口令" autocomplete="current-password">
     <button id="gate-btn">进入</button>
     <div class="err" id="gate-err">口令不对，再试一次</div>
   </div>
 </div>
 
-<div class="admin-shell hidden" id="app">
-  <div class="admin-header">
-    <div>
-      <h1>空投后台</h1>
-      <div class="sub">空投发布 · 用户 · 设备访问 · 全站设置</div>
-    </div>
-    <div class="actions-row">
-      <a class="pill-btn" href="/" target="_blank">打开前台 ↗</a>
-      <button class="pill-btn" id="logout-btn">退出</button>
+<!-- ================= 主体 ================= -->
+<div class="bd hidden" id="app">
+  <aside class="bd-side">
+    <div class="bd-logo"><i>A</i> 空投后台</div>
+    <nav class="bd-nav" id="nav">
+      <div class="bd-group-title">内容管理</div>
+      <div class="bd-item on" data-page="airdrops"><span class="ico">🎁</span> 空投列表</div>
+
+      <div class="bd-group-title">用户与数据</div>
+      <div class="bd-item" data-page="users"><span class="ico">👤</span> 用户列表</div>
+      <div class="bd-item" data-page="devices"><span class="ico">📱</span> 设备访问</div>
+
+      <div class="bd-group-title">系统</div>
+      <div class="bd-item" data-page="settings"><span class="ico">⚙︎</span> 全站设置</div>
+    </nav>
+  </aside>
+
+  <div class="bd-main">
+    <header class="bd-top">
+      <div class="title" id="top-title">空投列表</div>
+      <div class="right">
+        <span><span class="dot"></span><span id="top-health">服务正常</span></span>
+        <span id="top-admin">管理员 · admin</span>
+        <button class="quit" id="logout-btn">退出登录</button>
+      </div>
+    </header>
+
+    <div class="bd-body" id="page">
+      <div style="color:#8b949e;padding:40px 0;text-align:center">加载中…</div>
     </div>
   </div>
+</div>
 
-  <div class="admin-tabs" id="admin-tabs">
-    <button class="on" data-tab="air">空投管理</button>
-    <button data-tab="users">用户 <span id="badge-users"></span></button>
-    <button data-tab="devices">设备访问 <span id="badge-devices"></span></button>
-    <button data-tab="settings">设置</button>
-  </div>
+<!-- ================= 空投表单弹窗 ================= -->
+<div class="bd-mask" id="modal-air">
+  <div class="bd-modal">
+    <div class="mhead">
+      <span id="modal-air-title">新增空投</span>
+      <button class="x" data-close="modal-air">✕</button>
+    </div>
+    <div class="mbody">
+      <input type="hidden" id="f-id">
 
-  <!-- ==================== 空投 ==================== -->
-  <div class="tab-panel" id="tab-air">
-    <div class="admin-grid">
-      <!-- 表单 -->
-      <section class="panel">
-        <h2 id="form-title">新增一条空投</h2>
-        <p class="panel-sub">标 <span style="color:var(--red)">*</span> 的必填</p>
+      <div class="bd-form-row">
+        <label for="f-title"><span>标题 <span class="req">*</span></span><span class="count" id="title-count">0/20</span></label>
+        <input type="text" id="f-title" maxlength="20" placeholder="项目A 空投（10 字以内最好）">
+        <div class="help">App 上标题太长会显示省略号</div>
+      </div>
 
-        <form id="form" autocomplete="off">
-          <input type="hidden" id="f-id">
-
-          <div class="field">
-            <label for="f-title"><span>标题 <span class="req">*</span></span><span class="count" id="title-count">0/20</span></label>
-            <input type="text" id="f-title" maxlength="20" placeholder="项目A 空投（10 字以内最好）">
-            <div class="help">App 上标题太长会显示省略号</div>
-          </div>
-
-          <div class="field">
-            <label><span>项目图标</span></label>
-            <div class="upload-row">
-              <div class="upload-preview" id="icon-preview">图</div>
-              <div class="upload-btns">
-                <div class="row">
-                  <button type="button" class="mini-btn" id="upload-btn">上传图标</button>
-                  <button type="button" class="mini-btn danger" id="clear-icon-btn">清除</button>
-                </div>
-                <input type="text" id="f-icon-url" placeholder="或粘贴图片网址 https://…"
-                       style="padding:6px 9px;font-size:12px;border:1px solid var(--line);border-radius:8px;width:190px;background:#fbfcfe">
-              </div>
+      <div class="bd-form-row">
+        <label><span>项目图标</span></label>
+        <div class="bd-icon-upload">
+          <div class="preview" id="icon-preview">图</div>
+          <div class="btns">
+            <div class="row">
+              <button type="button" class="bd-btn sm" id="upload-btn">上传图标</button>
+              <button type="button" class="bd-btn sm" id="clear-icon-btn">清除</button>
             </div>
-            <input type="file" id="file-input" accept="image/*" class="hidden">
-            <div class="help">建议 1:1 正方形，256×256 以上，自动压缩后保存</div>
+            <input type="text" id="f-icon-url" placeholder="或粘贴图片网址 https://…" style="min-width:220px">
           </div>
+        </div>
+        <input type="file" id="file-input" accept="image/*" class="hidden">
+        <div class="help">建议 1:1 正方形，自动裁切压缩到 256×256</div>
+      </div>
 
-          <div class="field">
-            <label for="f-reward"><span>预估奖励 <span class="req">*</span></span></label>
-            <input type="text" id="f-reward" placeholder="$20-$40">
-            <div class="help">填区间，首页「最高预估」会自动取上限</div>
-          </div>
+      <div class="bd-form-row two">
+        <div>
+          <label for="f-reward"><span>预估奖励 <span class="req">*</span></span></label>
+          <input type="text" id="f-reward" placeholder="$20-$40">
+          <div class="help">首页「最高预估」自动取上限</div>
+        </div>
+        <div>
+          <label for="f-tag"><span>标签 <span class="req">*</span></span></label>
+          <select id="f-tag">
+            <option value="可直接领">可直接领</option>
+            <option value="3分钟任务">3分钟任务</option>
+          </select>
+        </div>
+      </div>
 
-          <div class="field">
-            <label for="f-tag"><span>标签 <span class="req">*</span></span></label>
-            <select id="f-tag">
-              <option value="可直接领">可直接领</option>
-              <option value="3分钟任务">3分钟任务</option>
-            </select>
-          </div>
+      <div class="bd-form-row two">
+        <div>
+          <label for="f-deadline"><span>截止时间 <span class="req">*</span></span></label>
+          <input type="datetime-local" id="f-deadline">
+        </div>
+        <div>
+          <label for="f-cost"><span>成本（Gas / 时间）</span></label>
+          <input type="text" id="f-cost" placeholder="约 0.0005 ETH Gas · 3 分钟">
+        </div>
+      </div>
+      <div class="help" style="margin-top:-6px">到点后 App 自动显示「已过期」，不用手动删</div>
 
-          <div class="field">
-            <label for="f-deadline"><span>截止时间 <span class="req">*</span></span></label>
-            <input type="datetime-local" id="f-deadline">
-            <div class="help">到点后 App 自动显示「已过期」，不用手动删</div>
-          </div>
+      <div class="bd-form-row">
+        <label for="f-intro"><span>一句话介绍</span></label>
+        <input type="text" id="f-intro" maxlength="80" placeholder="这个项目是做什么的，30 字以内">
+      </div>
 
-          <div class="field">
-            <label for="f-intro"><span>一句话介绍</span></label>
-            <input type="text" id="f-intro" maxlength="80" placeholder="这个项目是做什么的，30 字以内">
-          </div>
-
-          <div class="field">
-            <label for="f-cost"><span>成本（Gas / 时间）</span></label>
-            <input type="text" id="f-cost" placeholder="约 0.0005 ETH Gas · 3 分钟">
-          </div>
-
-          <div class="field">
-            <label for="f-steps"><span>教程步骤 <span class="req">*</span></span><span class="count">每行一步</span></label>
-            <textarea id="f-steps" rows="4" placeholder="打开官方链接
+      <div class="bd-form-row">
+        <label for="f-steps"><span>教程步骤 <span class="req">*</span></span><span class="count">每行一步</span></label>
+        <textarea id="f-steps" rows="4" placeholder="打开官方链接
 连接钱包
 点 Claim 领取"></textarea>
-            <div class="help">一行一步，最多 8 行。想加小字说明用 <code>|</code> 分隔：<code>连接钱包|用 MetaMask 连接</code></div>
-          </div>
+        <div class="help">最多 8 行。想加小字说明用 <code>|</code> 分隔：<code>连接钱包|用 MetaMask 连接</code></div>
+      </div>
 
-          <div class="field">
-            <label for="f-link"><span>官方链接 <span class="req">*</span></span></label>
-            <input type="url" id="f-link" placeholder="https://project.xyz/claim">
-            <div class="help">App 里点「去官方页面领取」会跳这个地址</div>
-          </div>
+      <div class="bd-form-row">
+        <label for="f-link"><span>官方链接 <span class="req">*</span></span></label>
+        <input type="url" id="f-link" placeholder="https://project.xyz/claim">
+      </div>
 
-          <div class="field">
-            <div class="switch-row">
-              <button type="button" class="switch" id="f-pinned" aria-label="置顶"></button>
-              <span class="switch-label">置顶到首页最上面</span>
-            </div>
-            <div class="switch-row" style="margin-top:6px">
-              <button type="button" class="switch" id="f-hidden" aria-label="下架"></button>
-              <span class="switch-label">下架（前台不显示，数据保留）</span>
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn-save" id="save-btn">发布</button>
-            <button type="button" class="btn-cancel" id="cancel-btn">清空</button>
-          </div>
-          <div class="msg" id="msg"></div>
-        </form>
-      </section>
-
-      <!-- 列表 -->
-      <section class="panel">
-        <h2>已发布的空投
-          <span class="badge gray" id="total-badge">0 条</span>
-          <span class="badge" id="today-badge">今日新增 0</span>
-        </h2>
-        <p class="panel-sub">点「编辑」改内容，点「置顶」调整顺序，点「删除」彻底移除 · <span id="live-hint">今日可领 0 条</span></p>
-        <div class="admin-list" id="admin-list">
-          <div class="empty"><span class="emoji">⏳</span>加载中…</div>
+      <div class="bd-form-row">
+        <div class="bd-switch-row">
+          <button type="button" class="bd-switch" id="f-pinned"></button>
+          <span>置顶到首页最上面</span>
         </div>
-      </section>
+        <div class="bd-switch-row">
+          <button type="button" class="bd-switch" id="f-hidden"></button>
+          <span>下架（前台不显示，数据保留）</span>
+        </div>
+      </div>
+
+      <div class="bd-msg" id="modal-msg"></div>
     </div>
-  </div>
-
-  <!-- ==================== 用户 ==================== -->
-  <div class="tab-panel hidden" id="tab-users">
-    <section class="panel">
-      <h2>注册用户 <span class="badge gray" id="user-count">0 人</span></h2>
-      <p class="panel-sub">
-        用户名 + 密码注册，密码用 bcrypt 加密存储。用户忘记密码时，点「重置密码」生成新密码发给他。
-      </p>
-      <div style="overflow-x:auto">
-        <table class="data-table">
-          <thead>
-            <tr><th>用户名</th><th>注册时间</th><th>最后登录</th><th>已领取</th><th>分享</th><th>提前推送</th><th>操作</th></tr>
-          </thead>
-          <tbody id="user-rows">
-            <tr><td colspan="7" class="empty-row">加载中…</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="pwd-result" id="pwd-result"></div>
-    </section>
-  </div>
-
-  <!-- ==================== 设备 ==================== -->
-  <div class="tab-panel hidden" id="tab-devices">
-    <section class="panel">
-      <h2>设备访问 <span class="badge gray" id="device-count">0 台</span></h2>
-      <p class="panel-sub">
-        App 首次安装打开时上报一次，只采 5 个字段：机型、系统版本、IP、IP 归属地区、首次打开时间。
-        不采集定位、通讯录、相册、设备唯一标识。
-      </p>
-      <div style="overflow-x:auto">
-        <table class="data-table">
-          <thead>
-            <tr><th>机型</th><th>系统</th><th>IP</th><th>地区</th><th>首次打开</th><th>注册状态</th><th></th></tr>
-          </thead>
-          <tbody id="device-rows">
-            <tr><td colspan="7" class="empty-row">加载中…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <!-- ==================== 设置 ==================== -->
-  <div class="tab-panel hidden" id="tab-settings">
-    <section class="panel" style="max-width:620px">
-      <h2>「我的」页面 · 通用链接框</h2>
-      <p class="panel-sub">
-        这条链接显示在 App「我的」页面，<b>所有用户看到的都是同一条</b>，和用户的专属分享链接是两回事。
-        改完点保存，App 上立刻同步，不用重新发版。
-      </p>
-
-      <div class="field">
-        <label for="s-label"><span>标题</span></label>
-        <input type="text" id="s-label" maxlength="40" placeholder="App Store 下载">
-        <div class="help">显示在链接框上方的小标题，不填默认「官方下载链接」</div>
-      </div>
-
-      <div class="field">
-        <label for="s-link"><span>链接</span></label>
-        <input type="url" id="s-link" placeholder="https://apps.apple.com/app/idxxxxxxxx">
-        <div class="help">留空则 App 上显示「后台还没有设置链接」</div>
-      </div>
-
-      <div class="link-preview" id="s-preview">保存后这里会显示效果</div>
-
-      <div class="form-actions">
-        <button type="button" class="btn-save" id="s-save">保存</button>
-      </div>
-      <div class="msg" id="s-msg"></div>
-    </section>
+    <div class="mfoot">
+      <button class="bd-btn" data-close="modal-air">取消</button>
+      <button class="bd-btn primary" id="save-btn">发布</button>
+    </div>
   </div>
 </div>
 

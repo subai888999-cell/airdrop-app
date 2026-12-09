@@ -1,52 +1,54 @@
-/* 后台管理 */
+/* 后台管理 · 深色主题 */
 (function () {
-  const { escapeHtml, deadlineText, deadlineFull, tagClass, toast } = window.App;
+  const { escapeHtml, deadlineFull, toast } = window.App;
 
-  const KEY_STORAGE = 'airdrop_admin_key';
-  let adminKey = localStorage.getItem(KEY_STORAGE) || '';
-  // 支持 /admin?key=xxx 直接进入（方便自己做书签）
+  const KEY_STORE = 'airdrop_admin_key';
+  const PAGE_STORE = 'airdrop_admin_page';
+  const PAGE_SIZE = 10;
+
+  let adminKey = localStorage.getItem(KEY_STORE) || '';
   const urlKey = new URLSearchParams(location.search).get('key');
   if (urlKey) adminKey = urlKey;
-  let currentIcon = '';      // dataURL 或 url
-  let editingId = null;
-  let cache = [];            // 当前列表数据
-  let pinnedOn = false;
-  let hiddenOn = false;
 
   const $ = (id) => document.getElementById(id);
   const gateEl = $('gate');
   const appEl = $('app');
-  const listEl = $('admin-list');
-  const msgEl = $('msg');
+  const pageEl = $('page');
 
-  // ------------------------------------------------ 请求
+  const state = {
+    page: 'airdrops',
+    airdrops: [],
+    users: [],
+    devices: [],
+    settings: { myPageLink: '', linkLabel: '官方下载链接' },
+    pager: { airdrops: 1, users: 1, devices: 1 },
+    filters: { air: {}, user: {}, dev: {} },
+  };
+
+  let currentIcon = '';
+  let editingId = null;
+  let pinnedOn = false;
+  let hiddenOn = false;
+
+  // ---------------------------------------------------------------- 请求
   async function apiAdmin(path, opts) {
     opts = opts || {};
-    const headers = Object.assign(
-      { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
-      opts.headers || {}
-    );
+    const headers = Object.assign({ 'Content-Type': 'application/json', 'x-admin-key': adminKey }, opts.headers || {});
     const res = await fetch(path, Object.assign({}, opts, { headers }));
     let data = null;
     try { data = await res.json(); } catch (e) { data = null; }
     if (res.status === 401) {
-      localStorage.removeItem(KEY_STORAGE);
+      localStorage.removeItem(KEY_STORE);
       adminKey = '';
       gateEl.classList.remove('hidden');
+      appEl.classList.add('hidden');
       throw new Error('登录已失效，请重新输入口令');
     }
     if (!res.ok) throw new Error((data && (data.message || (data.messages || []).join('；'))) || ('请求失败 ' + res.status));
     return data;
   }
 
-  function showMsg(text, type) {
-    msgEl.textContent = text;
-    msgEl.className = 'msg show ' + (type || 'ok');
-    clearTimeout(msgEl._t);
-    msgEl._t = setTimeout(() => { msgEl.className = 'msg'; }, 3200);
-  }
-
-  // ------------------------------------------------ 登录门
+  // ---------------------------------------------------------------- 登录
   $('gate-btn').addEventListener('click', tryLogin);
   $('gate-key').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
 
@@ -58,12 +60,9 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key }),
       }).then((x) => x.json());
-      if (!r.ok) {
-        $('gate-err').classList.add('show');
-        return;
-      }
+      if (!r.ok) { $('gate-err').classList.add('show'); return; }
       adminKey = key;
-      localStorage.setItem(KEY_STORAGE, key);
+      localStorage.setItem(KEY_STORE, key);
       enter();
     } catch (e) {
       $('gate-err').textContent = '连接失败：' + e.message;
@@ -72,60 +71,618 @@
   }
 
   $('logout-btn').addEventListener('click', () => {
-    localStorage.removeItem(KEY_STORAGE);
+    localStorage.removeItem(KEY_STORE);
     adminKey = '';
     location.reload();
   });
 
-  function enter() {
+  async function enter() {
     gateEl.classList.add('hidden');
     appEl.classList.remove('hidden');
-    loadList();
-    loadUsers();
-    loadDevices();
-    loadSettings();
-    const savedTab = localStorage.getItem(TAB_KEY);
-    if (savedTab && savedTab !== 'air') switchTab(savedTab);
+    await loadAll();
+    const q = new URLSearchParams(location.search);
+    go(q.get('page') || localStorage.getItem(PAGE_STORE) || 'airdrops');
+    if (q.get('new')) setTimeout(() => openAirModal(null), 200);
   }
 
-  // ------------------------------------------------ 开关
-  function bindSwitch(el, initial, onChange) {
-    el.classList.toggle('on', !!initial);
-    el.addEventListener('click', () => {
-      const on = !el.classList.contains('on');
-      el.classList.toggle('on', on);
-      onChange(on);
+  // ---------------------------------------------------------------- 导航
+  document.querySelectorAll('#nav .bd-item').forEach((el) => {
+    el.addEventListener('click', () => go(el.dataset.page));
+  });
+
+  function go(page) {
+    state.page = page;
+    localStorage.setItem(PAGE_STORE, page);
+    document.querySelectorAll('#nav .bd-item').forEach((el) => {
+      el.classList.toggle('on', el.dataset.page === page);
+    });
+    const titles = { airdrops: '空投列表', users: '用户列表', devices: '设备访问', settings: '全站设置' };
+    $('top-title').textContent = titles[page] || '空投后台';
+    render();
+  }
+
+  // ---------------------------------------------------------------- 数据
+  async function loadAll() {
+    const jobs = [
+      apiAdmin('/api/admin/airdrops').then((d) => { state.airdrops = d.airdrops || []; }).catch(() => {}),
+      apiAdmin('/api/admin/users').then((d) => { state.users = d.users || []; }).catch(() => {}),
+      apiAdmin('/api/admin/devices').then((d) => { state.devices = d.devices || []; }).catch(() => {}),
+      apiAdmin('/api/admin/settings').then((d) => { state.settings = d; }).catch(() => {}),
+    ];
+    await Promise.all(jobs);
+    $('top-health').textContent = '服务正常';
+  }
+
+  // ---------------------------------------------------------------- 渲染入口
+  function render() {
+    if (state.page === 'airdrops') return renderAirdrops();
+    if (state.page === 'users') return renderUsers();
+    if (state.page === 'devices') return renderDevices();
+    if (state.page === 'settings') return renderSettings();
+  }
+
+  function crumb(name, sub) {
+    return `<div class="bd-crumb">${name} / <span>${sub}</span></div>`;
+  }
+
+  function pager(key, total, cur) {
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const btns = [];
+    for (let i = 1; i <= pages && i <= 7; i++) {
+      btns.push(`<button class="pg ${i === cur ? 'on' : ''}" data-pg="${key}" data-to="${i}">${i}</button>`);
+    }
+    const from = total === 0 ? 0 : (cur - 1) * PAGE_SIZE + 1;
+    const to = Math.min(cur * PAGE_SIZE, total);
+    return `
+      <div class="bd-pager">
+        <span>共 ${total} 条 · 第 ${from}-${to} 条</span>
+        <div class="pages">
+          <button class="pg" data-pg="${key}" data-to="${cur - 1}" ${cur <= 1 ? 'disabled' : ''}>上一页</button>
+          ${btns.join('')}
+          <button class="pg" data-pg="${key}" data-to="${cur + 1}" ${cur >= pages ? 'disabled' : ''}>下一页</button>
+        </div>
+      </div>`;
+  }
+
+  function bindPager() {
+    document.querySelectorAll('[data-pg]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const key = b.dataset.pg;
+        const to = +b.dataset.to;
+        if (to < 1) return;
+        const total = key === 'airdrops' ? state.airdrops.length : key === 'users' ? state.users.length : state.devices.length;
+        const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (to > pages) return;
+        state.pager[key] = to;
+        render();
+      });
     });
   }
-  bindSwitch($('f-pinned'), false, (v) => { pinnedOn = v; });
-  bindSwitch($('f-hidden'), false, (v) => { hiddenOn = v; });
 
-  // ------------------------------------------------ 图标
+  function pageOf(key, list) {
+    const cur = state.pager[key] || 1;
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    const safe = Math.min(cur, pages);
+    state.pager[key] = safe;
+    return list.slice((safe - 1) * PAGE_SIZE, safe * PAGE_SIZE);
+  }
+
+  // ════════════════════════════════ 空投列表
+  function filteredAirdrops() {
+    const f = state.filters.air;
+    return state.airdrops.filter((a) => {
+      if (f.kw && !a.title.toLowerCase().includes(f.kw.toLowerCase())) return false;
+      if (f.tag && a.tag !== f.tag) return false;
+      if (f.status === 'live' && a.expired) return false;
+      if (f.status === 'expired' && !a.expired) return false;
+      if (f.status === 'hidden' && !a.hidden) return false;
+      if (f.status === 'pinned' && !a.pinned) return false;
+      return true;
+    });
+  }
+
+  function renderAirdrops() {
+    const list = filteredAirdrops();
+    const rows = pageOf('airdrops', list);
+
+    const body = rows.length ? rows.map((a) => {
+      const icon = a.icon && String(a.icon).trim()
+        ? `<div class="bd-icon"><img src="${escapeHtml(a.icon)}" alt=""></div>`
+        : `<div class="bd-icon" style="background:linear-gradient(135deg,#5b7cff,#2f5bea)">${escapeHtml((a.title.match(/[A-Za-z]{2,}/) || [a.title.slice(0, 2)])[0].slice(0, 2).toUpperCase())}</div>`;
+
+      const status = a.hidden
+        ? '<span class="bd-pill off">已下架</span>'
+        : a.expired
+          ? '<span class="bd-pill bad">已过期</span>'
+          : '<span class="bd-pill ok">可领取</span>';
+
+      return `
+        <tr data-id="${a.id}">
+          <td>
+            <div class="bd-cell-title">
+              ${icon}
+              <div style="min-width:0">
+                <div class="t">${escapeHtml(a.title)}</div>
+                <div class="s">${escapeHtml(a.reward)} · ${escapeHtml(a.tag)}</div>
+              </div>
+            </div>
+          </td>
+          <td>${status}</td>
+          <td>${a.pinned ? '<span class="bd-pill blue">置顶</span>' : '<span style="color:#5b6675">—</span>'}</td>
+          <td class="num">${escapeHtml(deadlineFull(a.deadline))}</td>
+          <td class="num">${a.claimed ? '<span class="bd-pill warn">有用户领过</span>' : '—'}</td>
+          <td>
+            <div class="bd-ops">
+              <span class="bd-link" data-act="edit">编辑</span>
+              <span class="bd-link" data-act="pin">${a.pinned ? '取消置顶' : '置顶'}</span>
+              <span class="bd-link" data-act="hide">${a.hidden ? '上架' : '下架'}</span>
+              <span class="bd-link danger" data-act="del">删除</span>
+            </div>
+          </td>
+        </tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty-row">还没有空投，点右上角「新增空投」</td></tr>';
+
+    pageEl.innerHTML = `
+      ${crumb('内容管理', '空投列表')}
+      <div class="bd-pagehead">
+        <h1>空投列表</h1>
+        <button class="bd-btn green" id="new-air">新增空投</button>
+      </div>
+
+      <div class="bd-card">
+        <div class="bd-filters">
+          <div class="bd-field"><label>标题</label>
+            <input type="text" id="f-kw" placeholder="模糊匹配" value="${escapeHtml(state.filters.air.kw || '')}"></div>
+          <div class="bd-field"><label>状态</label>
+            <select id="f-status">
+              <option value="">全部</option>
+              <option value="live">可领取</option>
+              <option value="expired">已过期</option>
+              <option value="pinned">已置顶</option>
+              <option value="hidden">已下架</option>
+            </select></div>
+          <div class="bd-field"><label>标签</label>
+            <select id="f-tagf">
+              <option value="">全部</option>
+              <option value="可直接领">可直接领</option>
+              <option value="3分钟任务">3分钟任务</option>
+            </select></div>
+          <div class="bd-filter-actions">
+            <button class="bd-btn" id="f-reset">重置</button>
+            <button class="bd-btn primary" id="f-search">查询</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bd-card">
+        <div class="head">空投数据 <span style="color:#8b949e;font-weight:400;font-size:12.5px">共 ${list.length} 条</span></div>
+        <div class="bd-table-wrap">
+          <table class="bd-table">
+            <thead><tr>
+              <th>标题</th><th>状态</th><th>置顶</th><th>截止时间</th><th>领取</th><th>操作</th>
+            </tr></thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+        ${pager('airdrops', list.length, state.pager.airdrops)}
+      </div>`;
+
+    // 还原筛选下拉
+    if (state.filters.air.status) $('f-status').value = state.filters.air.status;
+    if (state.filters.air.tag) $('f-tagf').value = state.filters.air.tag;
+
+    $('new-air').addEventListener('click', () => openAirModal(null));
+    $('f-search').addEventListener('click', () => {
+      state.filters.air = { kw: $('f-kw').value.trim(), status: $('f-status').value, tag: $('f-tagf').value };
+      state.pager.airdrops = 1;
+      render();
+    });
+    $('f-reset').addEventListener('click', () => {
+      state.filters.air = {};
+      state.pager.airdrops = 1;
+      render();
+    });
+    $('f-kw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('f-search').click(); });
+
+    bindPager();
+    bindAirRows();
+  }
+
+  function bindAirRows() {
+    pageEl.querySelectorAll('tr[data-id]').forEach((tr) => {
+      const id = tr.dataset.id;
+      const item = state.airdrops.find((x) => x.id === id);
+      if (!item) return;
+      tr.querySelector('[data-act="edit"]').addEventListener('click', () => openAirModal(item));
+      tr.querySelector('[data-act="pin"]').addEventListener('click', async () => {
+        await apiAdmin('/api/admin/airdrops/' + id, { method: 'PATCH', body: JSON.stringify({ pinned: !item.pinned }) });
+        toast(item.pinned ? '已取消置顶' : '已置顶');
+        await loadAll(); render();
+      });
+      tr.querySelector('[data-act="hide"]').addEventListener('click', async () => {
+        await apiAdmin('/api/admin/airdrops/' + id, { method: 'PATCH', body: JSON.stringify({ hidden: !item.hidden }) });
+        toast(item.hidden ? '已上架' : '已下架');
+        await loadAll(); render();
+      });
+      tr.querySelector('[data-act="del"]').addEventListener('click', async () => {
+        if (!confirm(`确定删除「${item.title}」？\n删除后 App 上立刻消失，不可恢复。`)) return;
+        await apiAdmin('/api/admin/airdrops/' + id, { method: 'DELETE' });
+        toast('已删除');
+        await loadAll(); render();
+      });
+    });
+  }
+
+  // ════════════════════════════════ 用户列表
+  function filteredUsers() {
+    const f = state.filters.user;
+    return state.users.filter((u) => {
+      if (f.kw && !u.username.toLowerCase().includes(f.kw.toLowerCase())) return false;
+      if (f.shared === 'yes' && !u.shared) return false;
+      if (f.shared === 'no' && u.shared) return false;
+      if (f.push === 'yes' && !u.pushEarly) return false;
+      if (f.push === 'no' && u.pushEarly) return false;
+      return true;
+    });
+  }
+
+  function renderUsers() {
+    const list = filteredUsers();
+    const rows = pageOf('users', list);
+
+    const body = rows.length ? rows.map((u) => `
+      <tr data-id="${u.id}">
+        <td><b style="color:#fff">${escapeHtml(u.username)}</b></td>
+        <td><span class="bd-pill ok">正常</span></td>
+        <td class="num">${u.claimedCount}</td>
+        <td>${u.shared ? '<span class="bd-pill blue">已分享</span>' : '<span class="bd-pill off">未分享</span>'}</td>
+        <td>${u.pushEarly ? '<span class="bd-pill ok">08:00 提前</span>' : '<span class="bd-pill off">09:00</span>'}</td>
+        <td class="num">${escapeHtml((u.createdAt || '').slice(0, 19).replace('T', ' '))}</td>
+        <td class="num">${u.lastLoginAt ? escapeHtml(u.lastLoginAt.slice(0, 19).replace('T', ' ')) : '—'}</td>
+        <td>
+          <div class="bd-ops">
+            <span class="bd-link" data-act="reset">重置密码</span>
+            <span class="bd-link" data-act="copy">复制分享链接</span>
+            <span class="bd-link danger" data-act="del">删除</span>
+          </div>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="8" class="empty-row">还没有注册用户</td></tr>';
+
+    pageEl.innerHTML = `
+      ${crumb('用户管理', '用户列表')}
+      <div class="bd-pagehead">
+        <h1>用户列表</h1>
+        <span style="color:#8b949e;font-size:12.5px">密码 bcrypt 加密存储 · 用户忘记密码时在这里重置</span>
+      </div>
+
+      <div class="bd-card">
+        <div class="bd-filters">
+          <div class="bd-field"><label>用户名</label>
+            <input type="text" id="u-kw" placeholder="模糊匹配" value="${escapeHtml(state.filters.user.kw || '')}"></div>
+          <div class="bd-field"><label>是否分享</label>
+            <select id="u-shared">
+              <option value="">全部</option>
+              <option value="yes">已分享</option>
+              <option value="no">未分享</option>
+            </select></div>
+          <div class="bd-field"><label>推送时间</label>
+            <select id="u-push">
+              <option value="">全部</option>
+              <option value="yes">08:00 提前</option>
+              <option value="no">09:00</option>
+            </select></div>
+          <div class="bd-filter-actions">
+            <button class="bd-btn" id="u-reset">重置</button>
+            <button class="bd-btn primary" id="u-search">查询</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bd-card">
+        <div class="head">会员数据 <span style="color:#8b949e;font-weight:400;font-size:12.5px">共 ${list.length} 人</span></div>
+        <div class="bd-table-wrap">
+          <table class="bd-table">
+            <thead><tr>
+              <th>用户名</th><th>状态</th><th>已领取</th><th>分享</th><th>推送</th>
+              <th>注册时间</th><th>最后登录</th><th>操作</th>
+            </tr></thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+        ${pager('users', list.length, state.pager.users)}
+      </div>`;
+
+    if (state.filters.user.shared) $('u-shared').value = state.filters.user.shared;
+    if (state.filters.user.push) $('u-push').value = state.filters.user.push;
+
+    $('u-search').addEventListener('click', () => {
+      state.filters.user = { kw: $('u-kw').value.trim(), shared: $('u-shared').value, push: $('u-push').value };
+      state.pager.users = 1;
+      render();
+    });
+    $('u-reset').addEventListener('click', () => { state.filters.user = {}; state.pager.users = 1; render(); });
+    $('u-kw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('u-search').click(); });
+
+    bindPager();
+
+    pageEl.querySelectorAll('tr[data-id]').forEach((tr) => {
+      const id = tr.dataset.id;
+      const u = state.users.find((x) => x.id === id);
+      if (!u) return;
+
+      tr.querySelector('[data-act="reset"]').addEventListener('click', async () => {
+        if (!confirm(`给「${u.username}」生成新密码？\n旧密码立刻失效，该用户所有设备会被踢下线。`)) return;
+        const r = await apiAdmin('/api/admin/users/' + id + '/reset-password', { method: 'POST', body: '{}' });
+        alert(`已重置「${r.username}」的密码\n新密码：${r.newPassword}\n\n（只显示这一次，复制发给用户）`);
+        await loadAll(); render();
+      });
+
+      tr.querySelector('[data-act="copy"]').addEventListener('click', async () => {
+        const url = location.origin + u.shareLink;
+        try { await navigator.clipboard.writeText(url); toast('已复制分享链接'); }
+        catch (e) { prompt('复制下面这条链接：', url); }
+      });
+
+      tr.querySelector('[data-act="del"]').addEventListener('click', async () => {
+        if (!confirm(`删除用户「${u.username}」？\n他的领取记录和登录态会一并清掉。`)) return;
+        await apiAdmin('/api/admin/users/' + id, { method: 'DELETE' });
+        toast('已删除');
+        await loadAll(); render();
+      });
+    });
+  }
+
+  // ════════════════════════════════ 设备访问
+  function filteredDevices() {
+    const f = state.filters.dev;
+    return state.devices.filter((d) => {
+      if (f.kw) {
+        const hay = [d.model, d.os, d.ip, d.region, d.username].join(' ').toLowerCase();
+        if (!hay.includes(f.kw.toLowerCase())) return false;
+      }
+      if (f.reg === 'yes' && !d.registered) return false;
+      if (f.reg === 'no' && d.registered) return false;
+      return true;
+    });
+  }
+
+  function renderDevices() {
+    const list = filteredDevices();
+    const rows = pageOf('devices', list);
+
+    const body = rows.length ? rows.map((d) => `
+      <tr data-id="${d.id}">
+        <td><b style="color:#fff">${escapeHtml(d.model || '未知')}</b></td>
+        <td>${escapeHtml(d.os || '未知')}</td>
+        <td class="mono">${escapeHtml(d.ip || '')}</td>
+        <td>${escapeHtml(d.region || '未知')}</td>
+        <td class="num">${escapeHtml((d.firstOpenAt || '').slice(0, 19).replace('T', ' '))}</td>
+        <td>${d.registered
+          ? `<span class="bd-pill ok">已注册 · ${escapeHtml(d.username || '')}</span>`
+          : '<span class="bd-pill off">未注册</span>'}</td>
+        <td><span class="bd-link danger" data-act="del">删除</span></td>
+      </tr>`).join('') : '<tr><td colspan="7" class="empty-row">还没有设备上报</td></tr>';
+
+    pageEl.innerHTML = `
+      ${crumb('数据统计', '设备访问')}
+      <div class="bd-pagehead">
+        <h1>设备访问</h1>
+        <span style="color:#8b949e;font-size:12.5px">首次安装打开上报一次 · 只采 5 个字段</span>
+      </div>
+
+      <div class="bd-card">
+        <div class="bd-filters">
+          <div class="bd-field"><label>机型 / IP / 地区</label>
+            <input type="text" id="d-kw" placeholder="模糊匹配" value="${escapeHtml(state.filters.dev.kw || '')}"></div>
+          <div class="bd-field"><label>注册状态</label>
+            <select id="d-reg">
+              <option value="">全部</option>
+              <option value="yes">已注册</option>
+              <option value="no">未注册</option>
+            </select></div>
+          <div class="bd-filter-actions">
+            <button class="bd-btn" id="d-reset">重置</button>
+            <button class="bd-btn primary" id="d-search">查询</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bd-card">
+        <div class="head">设备数据 <span style="color:#8b949e;font-weight:400;font-size:12.5px">共 ${list.length} 台 · 不采集定位/通讯录/相册/设备唯一标识</span></div>
+        <div class="bd-table-wrap">
+          <table class="bd-table">
+            <thead><tr>
+              <th>机型</th><th>系统</th><th>IP</th><th>地区</th><th>首次打开</th><th>注册状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+        ${pager('devices', list.length, state.pager.devices)}
+      </div>`;
+
+    if (state.filters.dev.reg) $('d-reg').value = state.filters.dev.reg;
+
+    $('d-search').addEventListener('click', () => {
+      state.filters.dev = { kw: $('d-kw').value.trim(), reg: $('d-reg').value };
+      state.pager.devices = 1;
+      render();
+    });
+    $('d-reset').addEventListener('click', () => { state.filters.dev = {}; state.pager.devices = 1; render(); });
+    $('d-kw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('d-search').click(); });
+
+    bindPager();
+
+    pageEl.querySelectorAll('tr[data-id]').forEach((tr) => {
+      tr.querySelector('[data-act="del"]').addEventListener('click', async () => {
+        if (!confirm('删除这条访问记录？')) return;
+        await apiAdmin('/api/admin/devices/' + tr.dataset.id, { method: 'DELETE' });
+        toast('已删除');
+        await loadAll(); render();
+      });
+    });
+  }
+
+  // ════════════════════════════════ 设置
+  function renderSettings() {
+    pageEl.innerHTML = `
+      ${crumb('系统', '全站设置')}
+      <div class="bd-pagehead">
+        <h1>全站设置</h1>
+      </div>
+
+      <div class="bd-card">
+        <div class="head">「我的」页面 · 通用链接框</div>
+        <div style="padding:16px" class="bd-settings">
+          <div style="color:#8b949e;font-size:12.5px;line-height:1.8;margin-bottom:16px">
+            这条链接显示在 App「我的」页面，<b style="color:#c9d1d9">所有用户看到的都是同一条</b>，
+            和用户的专属分享链接是两回事。改完点保存，App 上立刻同步，不用重新发版。
+          </div>
+
+          <div class="bd-form-row">
+            <label for="s-label"><span>标题</span></label>
+            <input type="text" id="s-label" maxlength="40" value="${escapeHtml(state.settings.linkLabel || '')}" placeholder="App Store 下载">
+            <div class="help">显示在链接框上方，不填默认「官方下载链接」</div>
+          </div>
+
+          <div class="bd-form-row">
+            <label for="s-link"><span>链接</span></label>
+            <input type="url" id="s-link" value="${escapeHtml(state.settings.myPageLink || '')}" placeholder="https://apps.apple.com/app/idxxxxxxxx">
+            <div class="help">留空则 App 上显示「链接暂未设置」</div>
+          </div>
+
+          <div class="bd-preview-box" id="s-preview"></div>
+
+          <div style="margin-top:16px;display:flex;gap:8px">
+            <button class="bd-btn primary" id="s-save">保存</button>
+          </div>
+          <div class="bd-msg" id="s-msg"></div>
+        </div>
+      </div>`;
+
+    const drawPreview = () => {
+      const label = $('s-label').value.trim() || '官方下载链接';
+      const link = $('s-link').value.trim();
+      $('s-preview').innerHTML = link
+        ? `<div style="color:#8b949e;margin-bottom:6px">${escapeHtml(label)}</div>`
+          + `<div style="display:flex;align-items:center;gap:10px">
+               <span style="flex:1;color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(link)}</span>
+               <span style="background:rgba(47,124,246,.15);color:#58a6ff;padding:4px 10px;border-radius:5px;font-size:12px;font-weight:600">一键复制</span>
+             </div>`
+        : '<span style="color:#5b6675">留空时，App 上显示「链接暂未设置」</span>';
+    };
+    drawPreview();
+    $('s-label').addEventListener('input', drawPreview);
+    $('s-link').addEventListener('input', drawPreview);
+
+    $('s-save').addEventListener('click', async () => {
+      const btn = $('s-save');
+      const msg = $('s-msg');
+      btn.disabled = true;
+      btn.textContent = '保存中…';
+      try {
+        const r = await apiAdmin('/api/admin/settings', {
+          method: 'PUT',
+          body: JSON.stringify({ myPageLink: $('s-link').value.trim(), linkLabel: $('s-label').value.trim() }),
+        });
+        state.settings = r.settings;
+        msg.textContent = '已保存，App「我的」页面立刻同步';
+        msg.className = 'bd-msg show ok';
+        setTimeout(() => { msg.className = 'bd-msg'; }, 3000);
+      } catch (e) {
+        msg.textContent = '保存失败：' + e.message;
+        msg.className = 'bd-msg show err';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '保存';
+      }
+    });
+  }
+
+  // ════════════════════════════════ 空投弹窗
+  function openAirModal(item) {
+    editingId = item ? item.id : null;
+    currentIcon = item ? (item.icon || '') : '';
+    pinnedOn = item ? !!item.pinned : false;
+    hiddenOn = item ? !!item.hidden : false;
+
+    $('modal-air-title').textContent = item ? '编辑空投' : '新增空投';
+    $('save-btn').textContent = item ? '保存' : '发布';
+    $('modal-msg').className = 'bd-msg';
+
+    $('f-id').value = item ? item.id : '';
+    $('f-title').value = item ? item.title : '';
+    $('f-reward').value = item ? item.reward : '';
+    $('f-tag').value = item ? item.tag : '可直接领';
+    $('f-deadline').value = item ? (item.deadline || '').slice(0, 16) : defaultDeadline();
+    $('f-cost').value = item ? item.cost : '约 0.0005 ETH Gas · 3 分钟';
+    $('f-intro').value = item ? item.intro : '';
+    $('f-steps').value = item ? (item.steps || []).join('\n') : '';
+    $('f-link').value = item ? item.link : '';
+    $('f-icon-url').value = currentIcon && /^https?:/.test(currentIcon) ? currentIcon : '';
+    $('f-pinned').classList.toggle('on', pinnedOn);
+    $('f-hidden').classList.toggle('on', hiddenOn);
+    $('title-count').textContent = (item ? item.title.length : 0) + '/20';
+
+    renderPreview();
+    $('modal-air').classList.add('open');
+  }
+
+  function defaultDeadline() {
+    const d = new Date();
+    d.setDate(d.getDate() + 2);
+    d.setHours(23, 59, 0, 0);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function renderPreview() {
+    const el = $('icon-preview');
+    const title = $('f-title').value.trim();
+    if (currentIcon) {
+      el.innerHTML = `<img src="${escapeHtml(currentIcon)}" alt="">`;
+    } else {
+      el.innerHTML = '';
+      el.textContent = title ? (title.match(/[A-Za-z]{2,}/) || [title.slice(0, 2)])[0].slice(0, 2).toUpperCase() : '图';
+    }
+  }
+
+  document.querySelectorAll('[data-close]').forEach((b) => {
+    b.addEventListener('click', () => $(b.dataset.close).classList.remove('open'));
+  });
+  $('modal-air').addEventListener('click', (e) => {
+    if (e.target === $('modal-air')) $('modal-air').classList.remove('open');
+  });
+
+  $('f-title').addEventListener('input', (e) => {
+    $('title-count').textContent = e.target.value.length + '/20';
+    renderPreview();
+  });
+
+  [['f-pinned', () => pinnedOn, (v) => { pinnedOn = v; }],
+   ['f-hidden', () => hiddenOn, (v) => { hiddenOn = v; }]].forEach(([id, , set]) => {
+    $(id).addEventListener('click', () => {
+      const on = !$(id).classList.contains('on');
+      $(id).classList.toggle('on', on);
+      set(on);
+    });
+  });
+
   $('upload-btn').addEventListener('click', () => $('file-input').click());
+  $('clear-icon-btn').addEventListener('click', () => { currentIcon = ''; $('f-icon-url').value = ''; renderPreview(); });
+  $('f-icon-url').addEventListener('input', (e) => {
+    const v = e.target.value.trim();
+    if (v) { currentIcon = v; renderPreview(); }
+  });
 
   $('file-input').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
-      const dataUrl = await compressImage(file, 256);
-      currentIcon = dataUrl;
+      currentIcon = await compressImage(file, 256);
       renderPreview();
       toast('图标已就绪');
-    } catch (err) {
-      toast('图片处理失败');
-    }
+    } catch (err) { toast('图片处理失败'); }
     e.target.value = '';
-  });
-
-  $('clear-icon-btn').addEventListener('click', () => {
-    currentIcon = '';
-    $('f-icon-url').value = '';
-    renderPreview();
-  });
-
-  $('f-icon-url').addEventListener('input', (e) => {
-    const v = e.target.value.trim();
-    if (v) { currentIcon = v; renderPreview(); }
   });
 
   function compressImage(file, max) {
@@ -153,87 +710,7 @@
     });
   }
 
-  function renderPreview() {
-    const el = $('icon-preview');
-    const title = $('f-title').value.trim();
-    if (currentIcon) {
-      el.innerHTML = `<img src="${escapeHtml(currentIcon)}" alt="">`;
-    } else {
-      const grad = 'linear-gradient(135deg,#5b7cff,#2f5bea)';
-      el.style.background = grad;
-      el.innerHTML = '';
-      el.textContent = title ? title.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || title.slice(0, 2) : '图';
-    }
-  }
-
-  // ------------------------------------------------ 表单
-  $('f-title').addEventListener('input', (e) => {
-    $('title-count').textContent = e.target.value.length + '/20';
-    renderPreview();
-  });
-
-  function defaultDeadline() {
-    const d = new Date();
-    d.setDate(d.getDate() + 2);
-    d.setHours(23, 59, 0, 0);
-    const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-  }
-
-  function resetForm() {
-    editingId = null;
-    currentIcon = '';
-    pinnedOn = false;
-    hiddenOn = false;
-    $('f-id').value = '';
-    $('f-title').value = '';
-    $('f-reward').value = '';
-    $('f-tag').value = '可直接领';
-    $('f-deadline').value = defaultDeadline();
-    $('f-intro').value = '';
-    $('f-cost').value = '约 0.0005 ETH Gas · 3 分钟';
-    $('f-steps').value = '';
-    $('f-link').value = '';
-    $('f-icon-url').value = '';
-    $('f-pinned').classList.remove('on');
-    $('f-hidden').classList.remove('on');
-    $('title-count').textContent = '0/20';
-    $('form-title').textContent = '新增一条空投';
-    $('save-btn').textContent = '发布';
-    renderPreview();
-  }
-
-  function fillForm(item) {
-    editingId = item.id;
-    currentIcon = item.icon || '';
-    pinnedOn = !!item.pinned;
-    hiddenOn = !!item.hidden;
-    $('f-id').value = item.id;
-    $('f-title').value = item.title || '';
-    $('f-reward').value = item.reward || '';
-    $('f-tag').value = item.tag || '可直接领';
-    $('f-deadline').value = (item.deadline || '').slice(0, 16);
-    $('f-intro').value = item.intro || '';
-    $('f-cost').value = item.cost || '';
-    $('f-steps').value = (item.steps || []).join('\n');
-    $('f-link').value = item.link || '';
-    $('f-icon-url').value = /^https?:/.test(currentIcon) ? currentIcon : '';
-    $('f-pinned').classList.toggle('on', pinnedOn);
-    $('f-hidden').classList.toggle('on', hiddenOn);
-    $('title-count').textContent = (item.title || '').length + '/20';
-    $('form-title').textContent = '编辑：' + item.title;
-    $('save-btn').textContent = '保存修改';
-    renderPreview();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  $('cancel-btn').addEventListener('click', () => {
-    resetForm();
-    showMsg('已清空表单', 'ok');
-  });
-
-  $('form').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  $('save-btn').addEventListener('click', async () => {
     const payload = {
       title: $('f-title').value.trim(),
       icon: currentIcon,
@@ -249,316 +726,37 @@
     };
 
     const btn = $('save-btn');
+    const msg = $('modal-msg');
     btn.disabled = true;
-    const oldText = btn.textContent;
+    const old = btn.textContent;
     btn.textContent = '保存中…';
+
     try {
       if (editingId) {
-        await apiAdmin('/api/admin/airdrops/' + encodeURIComponent(editingId), {
-          method: 'PUT', body: JSON.stringify(payload),
-        });
-        showMsg('已保存，App 上立刻更新', 'ok');
+        await apiAdmin('/api/admin/airdrops/' + editingId, { method: 'PUT', body: JSON.stringify(payload) });
+        toast('已保存，App 上立刻更新');
       } else {
         await apiAdmin('/api/admin/airdrops', { method: 'POST', body: JSON.stringify(payload) });
-        showMsg('已发布，App 首页立刻可见', 'ok');
+        toast('已发布，App 首页立刻可见');
       }
-      resetForm();
-      await loadList();
-    } catch (err) {
-      showMsg('保存失败：' + err.message, 'err');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = editingId ? '保存修改' : '发布';
-    }
-  });
-
-  // ------------------------------------------------ 列表
-  async function loadList() {
-    try {
-      const data = await apiAdmin('/api/admin/airdrops');
-      cache = data.airdrops || [];
-      renderList();
-    } catch (e) {
-      listEl.innerHTML = `<div class="empty"><span class="emoji">⚠️</span>${escapeHtml(e.message)}</div>`;
-    }
-  }
-
-  function renderList() {
-    $('total-badge').textContent = cache.length + ' 条';
-
-    // 今日新增 + 今日可领（需求：首页每天 3-5 条）
-    const today = new Date().toDateString();
-    const todayCount = cache.filter((i) => new Date(i.createdAt || 0).toDateString() === today).length;
-    const liveCount = cache.filter((i) => !i.expired && !i.hidden).length;
-    $('today-badge').textContent = '今日新增 ' + todayCount;
-    const hintEl = $('live-hint');
-    if (hintEl) {
-      hintEl.textContent = '今日可领 ' + liveCount + ' 条（建议 3-5 条）';
-      hintEl.style.color = liveCount >= 3 && liveCount <= 5 ? 'var(--green)' : 'var(--ink-3)';
-    }
-
-    if (!cache.length) {
-      listEl.innerHTML = `<div class="empty"><span class="emoji">📭</span>还没有空投<br><small>在左边填完点「发布」</small></div>`;
-      return;
-    }
-
-    listEl.innerHTML = cache.map((item) => {
-      const badges = [];
-      if (item.pinned) badges.push('<span class="badge">置顶</span>');
-      if (item.hidden) badges.push('<span class="badge gray">已下架</span>');
-      if (item.expired) badges.push('<span class="badge red">已过期</span>');
-      if (item.claimed) badges.push('<span class="badge gray">用户已领</span>');
-
-      const iconBox = item.icon && String(item.icon).trim()
-        ? `<div class="icon"><img src="${escapeHtml(item.icon)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`
-        : `<div class="icon">${escapeHtml((item.title || '?').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || item.title.slice(0, 2))}</div>`;
-
-      return `
-        <div class="admin-item ${item.pinned ? 'is-pinned' : ''}" data-id="${item.id}">
-          ${iconBox}
-          <div class="info">
-            <div class="t">${escapeHtml(item.title)} ${badges.join(' ')}</div>
-            <div class="m">
-              <span class="tag ${tagClass(item.tag)}" style="font-size:11px">${escapeHtml(item.tag)}</span>
-              <span style="color:var(--green);font-weight:700">${escapeHtml(item.reward)}</span>
-              <span>截止 ${escapeHtml(deadlineFull(item.deadline))}</span>
-            </div>
-          </div>
-          <div class="btns">
-            <button class="mini-btn" data-act="edit">编辑</button>
-            <button class="mini-btn" data-act="pin">${item.pinned ? '取消置顶' : '置顶'}</button>
-            <button class="mini-btn danger" data-act="del">删除</button>
-          </div>
-        </div>`;
-    }).join('');
-
-    listEl.querySelectorAll('.admin-item').forEach((row) => {
-      const id = row.dataset.id;
-      const item = cache.find((x) => x.id === id);
-
-      row.querySelector('[data-act="edit"]').addEventListener('click', () => fillForm(item));
-
-      row.querySelector('[data-act="pin"]').addEventListener('click', async () => {
-        try {
-          await apiAdmin('/api/admin/airdrops/' + encodeURIComponent(id), {
-            method: 'PATCH', body: JSON.stringify({ pinned: !item.pinned }),
-          });
-          toast(item.pinned ? '已取消置顶' : '已置顶到首页');
-          loadList();
-        } catch (e) { toast('操作失败：' + e.message); }
-      });
-
-      row.querySelector('[data-act="del"]').addEventListener('click', async () => {
-        if (!confirm(`确定删除「${item.title}」？\n删除后 App 上立刻消失，不可恢复。`)) return;
-        try {
-          await apiAdmin('/api/admin/airdrops/' + encodeURIComponent(id), { method: 'DELETE' });
-          toast('已删除');
-          if (editingId === id) resetForm();
-          loadList();
-        } catch (e) { toast('删除失败：' + e.message); }
-      });
-    });
-  }
-
-  // ------------------------------------------------ 顶部 Tab 切换
-  const TAB_KEY = 'airdrop_admin_tab';
-  function switchTab(name) {
-    document.querySelectorAll('#admin-tabs button').forEach((b) => {
-      b.classList.toggle('on', b.dataset.tab === name);
-    });
-    ['air', 'users', 'devices', 'settings'].forEach((t) => {
-      const el = document.getElementById('tab-' + t);
-      if (el) el.classList.toggle('hidden', t !== name);
-    });
-    localStorage.setItem(TAB_KEY, name);
-    if (name === 'users') loadUsers();
-    if (name === 'devices') loadDevices();
-    if (name === 'settings') loadSettings();
-  }
-  document.querySelectorAll('#admin-tabs button').forEach((b) => {
-    b.addEventListener('click', () => switchTab(b.dataset.tab));
-  });
-  // ------------------------------------------------ 用户列表
-  function fmtTime(v) {
-    if (!v) return '—';
-    const d = new Date(v);
-    if (isNaN(d.getTime())) return '—';
-    const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-  }
-
-  async function loadUsers() {
-    const rows = document.getElementById('user-rows');
-    if (!rows) return;
-    try {
-      const data = await apiAdmin('/api/admin/users');
-      const list = data.users || [];
-      document.getElementById('badge-users').textContent = list.length ? list.length : '';
-      document.getElementById('user-count').textContent = list.length + ' 人';
-
-      if (!list.length) {
-        rows.innerHTML = '<tr><td colspan="7" class="empty-row">还没有注册用户</td></tr>';
-        return;
-      }
-
-      rows.innerHTML = list.map((u) => `
-        <tr data-id="${u.id}">
-          <td><b>${escapeHtml(u.username)}</b></td>
-          <td>${fmtTime(u.createdAt)}</td>
-          <td>${fmtTime(u.lastLoginAt)}</td>
-          <td>${u.claimedCount} 条</td>
-          <td>${u.shared ? '<span class="badge">已分享</span>' : '<span class="badge gray">未分享</span>'}</td>
-          <td>${u.pushEarly ? '<span class="badge">8:00 提前</span>' : '<span class="badge gray">9:00</span>'}</td>
-          <td>
-            <button class="mini-btn" data-act="reset">重置密码</button>
-            <button class="mini-btn" data-act="sharelink">复制分享链接</button>
-            <button class="mini-btn danger" data-act="del">删除</button>
-          </td>
-        </tr>`).join('');
-
-      rows.querySelectorAll('tr').forEach((tr) => {
-        const id = tr.dataset.id;
-        const user = list.find((x) => x.id === id);
-
-        tr.querySelector('[data-act="reset"]').addEventListener('click', async () => {
-          if (!confirm(`给「${user.username}」生成一个新密码？\n生成后旧密码立刻失效，该用户所有设备会被踢下线。`)) return;
-          try {
-            const r = await apiAdmin('/api/admin/users/' + id + '/reset-password', {
-              method: 'POST', body: JSON.stringify({}),
-            });
-            const box = document.getElementById('pwd-result');
-            box.innerHTML = `已为 <b>${escapeHtml(r.username)}</b> 重置密码，新密码：<code>${escapeHtml(r.newPassword)}</code>（复制发给用户，只显示这一次）`;
-            box.classList.add('show');
-            loadUsers();
-          } catch (e) { alert('重置失败：' + e.message); }
-        });
-
-        tr.querySelector('[data-act="sharelink"]').addEventListener('click', async () => {
-          const url = location.origin + user.shareLink;
-          const ok = await navigator.clipboard.writeText(url).then(() => true).catch(() => false);
-          alert(ok ? '已复制：\n' + url : '复制失败，链接是：\n' + url);
-        });
-
-        tr.querySelector('[data-act="del"]').addEventListener('click', async () => {
-          if (!confirm(`删除用户「${user.username}」？\n他的领取记录和登录态都会一并清掉。`)) return;
-          try {
-            await apiAdmin('/api/admin/users/' + id, { method: 'DELETE' });
-            loadUsers();
-          } catch (e) { alert('删除失败：' + e.message); }
-        });
-      });
-    } catch (e) {
-      rows.innerHTML = `<tr><td colspan="7" class="empty-row">加载失败：${escapeHtml(e.message)}</td></tr>`;
-    }
-  }
-
-  // ------------------------------------------------ 设备访问
-  async function loadDevices() {
-    const rows = document.getElementById('device-rows');
-    if (!rows) return;
-    try {
-      const data = await apiAdmin('/api/admin/devices');
-      const list = data.devices || [];
-      document.getElementById('badge-devices').textContent = list.length ? list.length : '';
-      document.getElementById('device-count').textContent = list.length + ' 台';
-
-      if (!list.length) {
-        rows.innerHTML = '<tr><td colspan="7" class="empty-row">还没有设备上报</td></tr>';
-        return;
-      }
-
-      rows.innerHTML = list.map((d) => `
-        <tr data-id="${d.id}">
-          <td><b>${escapeHtml(d.model || '未知')}</b></td>
-          <td>${escapeHtml(d.os || '未知')}</td>
-          <td class="mono">${escapeHtml(d.ip || '')}</td>
-          <td>${escapeHtml(d.region || '未知')}</td>
-          <td>${fmtTime(d.firstOpenAt)}</td>
-          <td>${d.registered
-            ? `<span class="badge">已注册 · ${escapeHtml(d.username || '')}</span>`
-            : '<span class="badge gray">未注册</span>'}</td>
-          <td><button class="mini-btn danger" data-del="${d.id}">删除</button></td>
-        </tr>`).join('');
-
-      rows.querySelectorAll('[data-del]').forEach((b) => {
-        b.addEventListener('click', async () => {
-          if (!confirm('删除这条访问记录？')) return;
-          try {
-            await apiAdmin('/api/admin/devices/' + b.dataset.del, { method: 'DELETE' });
-            loadDevices();
-          } catch (e) { alert('删除失败：' + e.message); }
-        });
-      });
-    } catch (e) {
-      rows.innerHTML = `<tr><td colspan="7" class="empty-row">加载失败：${escapeHtml(e.message)}</td></tr>`;
-    }
-  }
-
-  // ------------------------------------------------ 全站设置（我的页面链接框）
-  async function loadSettings() {
-    try {
-      const s = await apiAdmin('/api/admin/settings');
-      document.getElementById('s-label').value = s.linkLabel || '';
-      document.getElementById('s-link').value = s.myPageLink || '';
-      renderSettingsPreview();
-    } catch (e) { /* 忽略 */ }
-  }
-
-  function renderSettingsPreview() {
-    const label = document.getElementById('s-label').value.trim() || '官方下载链接';
-    const link = document.getElementById('s-link').value.trim();
-    const el = document.getElementById('s-preview');
-    if (!el) return;
-    el.innerHTML = link
-      ? `<div style="font-size:11.5px;color:#8a90a6;margin-bottom:6px">${escapeHtml(label)}</div>`
-        + `<div style="display:flex;align-items:center;gap:10px">
-             <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(link)}</span>
-             <span style="background:#eaf0ff;color:#2f5bea;padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:700">一键复制</span>
-           </div>`
-      : '<span style="color:#8a90a6">留空时，App 上显示「后台还没有设置链接」</span>';
-  }
-
-  document.getElementById('s-label')?.addEventListener('input', renderSettingsPreview);
-  document.getElementById('s-link')?.addEventListener('input', renderSettingsPreview);
-
-  document.getElementById('s-save')?.addEventListener('click', async () => {
-    const btn = document.getElementById('s-save');
-    const msg = document.getElementById('s-msg');
-    btn.disabled = true;
-    btn.textContent = '保存中…';
-    try {
-      await apiAdmin('/api/admin/settings', {
-        method: 'PUT',
-        body: JSON.stringify({
-          myPageLink: document.getElementById('s-link').value.trim(),
-          linkLabel: document.getElementById('s-label').value.trim(),
-        }),
-      });
-      msg.textContent = '已保存，App「我的」页面立刻同步';
-      msg.className = 'msg show ok';
-      setTimeout(() => { msg.className = 'msg'; }, 3000);
+      $('modal-air').classList.remove('open');
+      await loadAll();
+      render();
     } catch (e) {
       msg.textContent = '保存失败：' + e.message;
-      msg.className = 'msg show err';
+      msg.className = 'bd-msg show err';
     } finally {
       btn.disabled = false;
-      btn.textContent = '保存';
+      btn.textContent = old;
     }
   });
 
-  // ------------------------------------------------ 启动
-  resetForm();
+  // ---------------------------------------------------------------- 启动
   if (adminKey) {
-    // 先静默验证一次口令
-    apiAdmin('/api/admin/airdrops').then(() => enter()).catch(() => {
-      gateEl.classList.remove('hidden');
-      appEl.classList.add('hidden');
-    });
+    apiAdmin('/api/admin/airdrops')
+      .then(() => enter())
+      .catch(() => { gateEl.classList.remove('hidden'); appEl.classList.add('hidden'); });
   } else {
     $('gate-key').focus();
   }
-
-  // 支持 /admin?tab=users 直接定位（截图 / 收藏用）
-  const qt = new URLSearchParams(location.search).get('tab');
-  if (qt) setTimeout(() => switchTab(qt), 400);
 })();
