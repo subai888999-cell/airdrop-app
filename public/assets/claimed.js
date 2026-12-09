@@ -10,7 +10,8 @@
     const d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())} 领取`;
+    const base = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    return t('claimed.time', { t: base });
   }
 
   function render(data) {

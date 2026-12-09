@@ -94,7 +94,8 @@
 
   function linkBoxHTML() {
     const link = state.settings.myPageLink || '';
-    const label = state.settings.linkLabel || '官方下载链接';
+    let label = state.settings.linkLabel || t('my.download');
+    if (lang() === 'en' && /[\u4e00-\u9fa5]/.test(label)) label = t('my.download');
     if (!link) {
       return `
         <div class="link-box-block">
@@ -117,9 +118,8 @@
   function visitNoteHTML() {
     return `
       <div class="my-note">
-        
-        注册并分享一次后，每天 <b>08:00</b> 收到「明日空投预告」；<br>
-        没分享的注册用户，每天 <b>09:00</b> 收到「今日空投」。
+        <b>${t('my.pushNote')}</b><br>
+        ${t('my.pushNoteBody')}
       </div>`;
   }
 
@@ -181,6 +181,10 @@
     const d = new Date(iso);
     if (isNaN(d.getTime())) return '—';
     const p = (n) => String(n).padStart(2, '0');
+    if (lang() === 'en') {
+      const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${MON[d.getMonth()]} ${d.getDate()}, ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
     return `${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
 
