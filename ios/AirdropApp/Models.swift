@@ -19,6 +19,8 @@ struct Airdrop: Codable, Identifiable, Hashable {
     var rewardMax: Double
     var createdAt: String?
     var updatedAt: String?
+    /// 当前身份在这条空投上的领取申请（详情页返回）
+    var myRequest: ClaimRequest?
 
     /// 教程步骤里用 | 分隔的标题与描述
     var stepParts: [(title: String, desc: String)] {
@@ -27,6 +29,38 @@ struct Airdrop: Codable, Identifiable, Hashable {
             let title = parts.first?.trimmingCharacters(in: .whitespaces) ?? ""
             let desc = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : ""
             return (title, desc)
+        }
+    }
+}
+
+// MARK: - 收币网络
+struct Chain: Codable, Hashable, Identifiable {
+    var key: String
+    var label: String
+    var hint: String
+    var id: String { key }
+}
+
+struct ChainList: Codable {
+    var chains: [Chain]
+}
+
+// MARK: - 领取申请
+struct ClaimRequest: Codable, Hashable {
+    var id: String
+    var airdropId: String
+    var chain: String
+    var chainLabel: String
+    var address: String
+    var status: String        // pending | paid | rejected
+    var createdAt: String
+    var note: String?
+
+    var statusText: String {
+        switch status {
+        case "paid": return "已到账"
+        case "rejected": return "已驳回 · 联系客服"
+        default: return "处理中 · 预计 24 小时内到账"
         }
     }
 }

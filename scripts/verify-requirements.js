@@ -84,19 +84,20 @@ const created = [];
     !!(detail.data.reward && detail.data.deadline && detail.data.cost),
     `${detail.data.reward} | ${detail.data.deadline} | ${detail.data.cost}`);
 
-  rec('页面2 详情', '2.3', '教程 3 步图文 Step 1/2/3',
-    Array.isArray(detail.data.steps) && detail.data.steps.length >= 1,
-    `${detail.data.steps.length} 步；每步=序号徽章+标题+可选描述+自动配图(🔗👛✅)`);
-
   const detailJs = read('public/assets/detail.js');
-  rec('页面2 详情', '2.4', '按钮：去官方页面领取（跳外部浏览器）',
+
+  rec('页面2 详情', '2.3', '领取流程：选网络 + 填地址（替代原教程步骤）',
+    detailJs.includes('claim-mask') && detailJs.includes('/api/chains') && !detailJs.includes('领取步骤'),
+    '详情页不再显示 3 步教程，改为「立即领取」弹层：5 种网络（ETH/BSC/TRC20/SOL/BTC）+ 地址校验');
+
+  rec('页面2 详情', '2.4', '按钮：去项目官网（跳外部浏览器）',
     detailJs.includes('target="_blank"') &&
     read('ios/AirdropApp/Views/DetailView.swift').includes('openURL(url)'),
     '网页 target=_blank 新窗口；iOS 用 openURL 交给 Safari');
 
-  rec('页面2 详情', '2.5', '按钮：我已领取（打勾 + 存进已领取列表）',
-    detailJs.includes('/api/claimed') && detailJs.includes('✓ 我已领取'),
-    'POST /api/claimed 落库，按钮变绿打勾，跳已领取页');
+  rec('页面2 详情', '2.5', '按钮：立即领取（选网络填地址 → 存入已领取）',
+    detailJs.includes('立即领取') && detailJs.includes('/api/claim-request') && detailJs.includes('24 小时内'),
+    '弹层提交后按钮变绿「已提交领取」，记录进入已领取列表，提示 24 小时内到账');
 
   const safetyText = '空投由项目方发放，本 App 仅提供信息，不保管资产，切勿透露助记词';
   rec('页面2 详情', '2.6', '底部固定提示（原文一字不差）',
@@ -106,13 +107,16 @@ const created = [];
 
   // ───────────────────────────────── 页面 3
   const claimedBefore = (await api('/api/bootstrap')).data.claimed.length;
-  await api('/api/claimed', { method: 'POST', body: JSON.stringify({ id: f.id }) });
+  const claimReq = await api('/api/claim-request', {
+    method: 'POST',
+    body: JSON.stringify({ airdropId: f.id, chain: 'ETH', address: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb1' }),
+  });
   const afterClaim = await api('/api/bootstrap');
   const target = afterClaim.data.airdrops.find(x => x.id === f.id);
 
-  rec('页面3 已领取', '3.1', '显示点击过"我已领取"的列表',
-    target && target.claimed === true,
-    `领取后 claimed=${target.claimed}，共计 ${afterClaim.data.claimed.length} 条记录`);
+  rec('页面3 已领取', '3.1', '提交领取后进入已领取列表',
+    claimReq.status === 200 && target && target.claimed === true,
+    `提交地址后 claimed=${target && target.claimed}，共 ${afterClaim.data.claimed.length} 条记录`);
 
   rec('页面3 已领取', '3.2', '显示本月已领数量',
     read('public/assets/claimed.js').includes('getMonth()') &&
@@ -121,6 +125,7 @@ const created = [];
 
   // 清理领取记录，恢复原状
   await api('/api/claimed/' + f.id, { method: 'DELETE' });
+  await api('/api/claim-request/' + f.id, { method: 'DELETE' });
 
   // ───────────────────────────────── 后台 7 步
   const adminHtml = read('public/admin.html');

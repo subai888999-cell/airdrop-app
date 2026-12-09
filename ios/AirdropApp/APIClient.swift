@@ -110,6 +110,30 @@ final class APIClient {
         _ = try await send("/api/claimed/merge", method: "POST", body: Data("{}".utf8))
     }
 
+    // MARK: 领取申请（选网络 + 填地址，24 小时内到账）
+    func chains() async throws -> [Chain] {
+        try decode(ChainList.self, from: await send("/api/chains")).chains
+    }
+
+    struct ClaimPayload: Encodable {
+        let airdropId: String
+        let chain: String
+        let address: String
+    }
+
+    struct ClaimResult: Codable {
+        let ok: Bool
+        let request: ClaimRequest?
+        let duplicate: Bool?
+    }
+
+    @discardableResult
+    func submitClaim(airdropId: String, chain: String, address: String) async throws -> ClaimRequest? {
+        let body = try encode(ClaimPayload(airdropId: airdropId, chain: chain, address: address))
+        let data = try await send("/api/claim-request", method: "POST", body: body)
+        return try decode(ClaimResult.self, from: data).request
+    }
+
     // MARK: 注册 / 登录
     struct Credentials: Encodable { let username: String; let password: String }
 

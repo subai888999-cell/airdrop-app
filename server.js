@@ -26,6 +26,15 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 const ADMIN_KEY = process.env.ADMIN_KEY || 'admin888';
 const MAX_BODY = 12 * 1024 * 1024; // 12MB，够放 base64 图标
 
+// ---------------------------------------------------------------- 收币网络
+const CHAINS = {
+  ETH:   { label: 'ETH · ERC20',   re: /^0x[a-fA-F0-9]{40}$/,                 hint: '0x 开头的 42 位地址' },
+  BSC:   { label: 'BSC · BEP20',   re: /^0x[a-fA-F0-9]{40}$/,                 hint: '0x 开头的 42 位地址' },
+  TRC20: { label: 'USDT · TRC20',  re: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,         hint: 'T 开头的 34 位地址' },
+  SOL:   { label: 'SOL',           re: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,       hint: '32-44 位地址' },
+  BTC:   { label: 'BTC',           re: /^(1|3|bc1)[a-zA-HJ-NP-Za-km-z]{25,62}$/, hint: '1 / 3 / bc1 开头' },
+};
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -97,6 +106,7 @@ function seed() {
       },
     ],
     claimed: [],
+    claimRequests: [],
     users: [],
     sessions: [],
     devices: [],
@@ -118,6 +128,7 @@ function readDb() {
     const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
     db.airdrops = Array.isArray(db.airdrops) ? db.airdrops : [];
     db.claimed = Array.isArray(db.claimed) ? db.claimed : [];
+    db.claimRequests = Array.isArray(db.claimRequests) ? db.claimRequests : [];
     db.users = Array.isArray(db.users) ? db.users : [];
     db.sessions = Array.isArray(db.sessions) ? db.sessions : [];
     db.devices = Array.isArray(db.devices) ? db.devices : [];
@@ -127,7 +138,7 @@ function readDb() {
     return db;
   } catch (e) {
     console.error('[db] 解析失败，使用空库', e.message);
-    return { airdrops: [], claimed: [], users: [], sessions: [], devices: [], settings: { myPageLink: '', linkLabel: '官方下载链接' } };
+    return { airdrops: [], claimed: [], claimRequests: [], users: [], sessions: [], devices: [], settings: { myPageLink: '', linkLabel: '官方下载链接' } };
   }
 }
 
@@ -347,7 +358,8 @@ async function handleApi(req, res, url) {
     if (!a || a.hidden) return json(res, 404, { error: 'NOT_FOUND' });
     const owner = ownerOf(db, req);
     const claimedIds = new Set(db.claimed.filter((c) => (c.owner || 'anon') === owner).map((c) => c.airdropId));
-    return json(res, 200, decorate(a, claimedIds));
+    const myRequest = db.claimRequests.find((r) => r.airdropId === a.id && (r.owner || 'anon') === owner) || null;
+    return json(res, 200, { ...decorate(a, claimedIds), myRequest });
   }
 
   // 我已领取（按当前身份归属：登录用户 / 匿名）
@@ -390,6 +402,97 @@ async function handleApi(req, res, url) {
     writeDb(db);
     const mine = db.claimed.filter((c) => (c.owner || 'anon') === mineOwner);
     return json(res, 200, { ok: true, moved, claimed: mine });
+  }
+
+  // ---------------- 领取申请（填地址，24 小时到账）----------------
+  if (p === '/api/chains' && m === 'GET') {
+    return json(res, 200, {
+      chains: Object.entries(CHAINS).map(([k, v]) => ({ key: k, label: v.label, hint: v.hint })),
+    });
+  }
+
+  if (p === '/api/claim-request' && m === 'GET') {
+    const db = readDb();
+    const owner = ownerOf(db, req);
+    const mine = db.claimRequests.filter((r) => (r.owner || 'anon') === owner);
+    return json(res, 200, { requests: mine });
+  }
+
+  if (p === '/api/claim-request' && m === 'POST') {
+    const body = await readBody(req);
+    const db = readDb();
+    const airdropId = String(body.airdropId || '');
+    const chain = String(body.chain || '').toUpperCase();
+    const address = String(body.address || '').trim();
+
+    const air = db.airdrops.find((a) => a.id === airdropId);
+    if (!air || air.hidden) return json(res, 404, { error: 'NOT_FOUND', message: '这条空投不存在' });
+    if (isExpired(air)) return json(res, 400, { error: 'EXPIRED', message: '这条空投已经截止了' });
+
+    const net = CHAINS[chain];
+    if (!net) return json(res, 400, { error: 'VALIDATION', message: '请选择收币网络' });
+    if (!address) return json(res, 400, { error: 'VALIDATION', message: '请填写钱包地址' });
+    if (!net.re.test(address)) {
+      return json(res, 400, { error: 'VALIDATION', message: '地址格式不对，' + net.hint });
+    }
+
+    const owner = ownerOf(db, req);
+    const user = userOf(db, req);
+
+    // 同一身份 + 同一条空投只保留一条申请
+    const exist = db.claimRequests.find((r) => r.airdropId === airdropId && (r.owner || 'anon') === owner);
+    if (exist) {
+      if (exist.status === 'pending') {
+        // 幂等：重复提交时也确保「已领取」列表里有这条
+        if (!db.claimed.some((c) => c.airdropId === airdropId && (c.owner || 'anon') === owner)) {
+          db.claimed.push({ airdropId, claimedAt: nowISO(), owner });
+          writeDb(db);
+        }
+        return json(res, 200, { ok: true, duplicate: true, request: exist });
+      }
+      exist.chain = chain;
+      exist.address = address;
+      exist.status = 'pending';
+      exist.updatedAt = nowISO();
+      writeDb(db);
+      return json(res, 200, { ok: true, request: exist });
+    }
+
+    const rec = {
+      id: uid('req'),
+      airdropId,
+      airdropTitle: air.title,
+      reward: air.reward,
+      chain,
+      chainLabel: net.label,
+      address,
+      owner,
+      userId: user ? user.id : null,
+      username: user ? user.username : null,
+      status: 'pending',           // pending | paid | rejected
+      createdAt: nowISO(),
+      note: '',
+    };
+    db.claimRequests.push(rec);
+
+    // 同时写进已领取列表，前台「已领取」页能立刻看到
+    if (!db.claimed.some((c) => c.airdropId === airdropId && (c.owner || 'anon') === owner)) {
+      db.claimed.push({ airdropId, claimedAt: nowISO(), owner });
+    }
+    writeDb(db);
+    console.log('[claim]', air.title, chain, address.slice(0, 8) + '…', user ? user.username : 'anon');
+    return json(res, 200, { ok: true, request: rec });
+  }
+
+  // 撤销自己的领取申请
+  if (p.startsWith('/api/claim-request/') && m === 'DELETE') {
+    const airdropId = p.split('/').pop();
+    const db = readDb();
+    const owner = ownerOf(db, req);
+    db.claimRequests = db.claimRequests.filter((r) => !(r.airdropId === airdropId && (r.owner || 'anon') === owner));
+    db.claimed = db.claimed.filter((c) => !(c.airdropId === airdropId && (c.owner || 'anon') === owner));
+    writeDb(db);
+    return json(res, 200, { ok: true });
   }
 
   // ---------------- 注册 / 登录 ----------------
@@ -527,6 +630,41 @@ async function handleApi(req, res, url) {
 
   if (p.startsWith('/api/admin/')) {
     if (!adminAuth(req)) return json(res, 401, { error: 'UNAUTHORIZED', message: '后台口令不对' });
+
+    // ---------------- 领取申请 ----------------
+    if (p === '/api/admin/claim-requests' && m === 'GET') {
+      const db = readDb();
+      const list = db.claimRequests
+        .slice()
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      const pending = list.filter((r) => r.status === 'pending').length;
+      return json(res, 200, { requests: list, total: list.length, pending });
+    }
+
+    if (p.startsWith('/api/admin/claim-requests/') && (m === 'PATCH' || m === 'PUT')) {
+      const id = p.split('/').pop();
+      const body = await readBody(req);
+      const db = readDb();
+      const rec = db.claimRequests.find((r) => r.id === id);
+      if (!rec) return json(res, 404, { error: 'NOT_FOUND' });
+      const st = String(body.status || '');
+      if (!['pending', 'paid', 'rejected'].includes(st)) {
+        return json(res, 400, { error: 'VALIDATION', message: '状态只能是 pending / paid / rejected' });
+      }
+      rec.status = st;
+      if (body.note !== undefined) rec.note = String(body.note).slice(0, 200);
+      rec.updatedAt = nowISO();
+      writeDb(db);
+      return json(res, 200, { ok: true, request: rec });
+    }
+
+    if (p.startsWith('/api/admin/claim-requests/') && m === 'DELETE') {
+      const id = p.split('/').pop();
+      const db = readDb();
+      db.claimRequests = db.claimRequests.filter((r) => r.id !== id);
+      writeDb(db);
+      return json(res, 200, { ok: true });
+    }
 
     // ---------------- 用户列表 ----------------
     if (p === '/api/admin/users' && m === 'GET') {

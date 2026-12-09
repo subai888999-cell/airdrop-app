@@ -1,126 +1,223 @@
 /* 详情页 */
 (function () {
-  const { api, iconHTML, escapeHtml, deadlineText, deadlineFull, deadlineShort, toast, tagClass } = window.App;
+  const { api, iconHTML, escapeHtml, deadlineText, deadlineShort, toast } = window.App;
 
   const id = new URLSearchParams(location.search).get('id');
   const wrapEl = document.getElementById('detail');
+
+  const mask = document.getElementById('claim-mask');
+  const chainGrid = document.getElementById('chain-grid');
+  const addrInput = document.getElementById('addr-input');
+  const addrHint = document.getElementById('addr-hint');
+  const errBox = document.getElementById('sheet-err');
+  const submitBtn = document.getElementById('sheet-submit');
+
+  let item = null;
+  let chains = [];
+  let pickedChain = null;
 
   document.getElementById('back-btn').addEventListener('click', (e) => {
     if (history.length > 1) { e.preventDefault(); history.back(); }
   });
 
   document.getElementById('share-btn').addEventListener('click', async () => {
-    const url = location.href;
     try {
-      if (navigator.share) {
-        await navigator.share({ title: document.title, url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        toast('链接已复制');
-      }
-    } catch (e) { /* 用户取消 */ }
+      if (navigator.share) await navigator.share({ title: document.title, url: location.href });
+      else { await App.copyText(location.href); toast('链接已复制'); }
+    } catch (e) { /* 取消 */ }
   });
 
-  // 根据步骤文字自动配图，做到「图文」教程
-  const STEP_ICONS = [
-    [/链接|官网|打开|网址|访问|link|url/i, '🔗'],
-    [/钱包|连接|授权|connect|wallet|metamask/i, '👛'],
-    [/领取|claim|确认|提交|登记|mint/i, '✅'],
-    [/交易|兑换|转账|跨链|swap|bridge/i, '🔄'],
-    [/关注|转发|推特|twitter|discord|telegram|tg|社群/i, '📣'],
-    [/验证|认证|kyc|verify|资格/i, '🔍'],
-    [/下载|安装|注册|download/i, '📥'],
-  ];
+  // ---------------------------------------------------------------- 领取弹层
+  function openSheet() {
+    errBox.classList.remove('show');
+    mask.classList.add('open');
+    if (!chains.length) loadChains();
+  }
+  function closeSheet() { mask.classList.remove('open'); }
 
-  function stepIcon(text) {
-    for (const [re, ico] of STEP_ICONS) if (re.test(text)) return ico;
-    return '👉';
+  document.getElementById('sheet-close').addEventListener('click', closeSheet);
+  mask.addEventListener('click', (e) => { if (e.target === mask) closeSheet(); });
+
+  document.getElementById('addr-paste').addEventListener('click', async () => {
+    try {
+      const t = await navigator.clipboard.readText();
+      if (t) { addrInput.value = t.trim(); validate(); }
+      else toast('剪贴板是空的');
+    } catch (e) { toast('无法读取剪贴板，请手动粘贴'); }
+  });
+
+  async function loadChains() {
+    try {
+      const r = await api('/api/chains');
+      chains = r.chains;
+      renderChains();
+    } catch (e) {
+      chainGrid.innerHTML = '<div class="sheet-err show">网络列表加载失败</div>';
+    }
   }
 
-  function stepHTML(text, i) {
-    const parts = String(text).split('|');
-    const title = (parts[0] || '').trim();
-    const desc = (parts[1] || '').trim();
+  function renderChains() {
+    chainGrid.innerHTML = chains.map((c) => `
+      <button class="chain-item ${pickedChain === c.key ? 'on' : ''}" data-chain="${c.key}">
+        <span class="cn">${escapeHtml(c.label)}</span>
+        <span class="ck">${escapeHtml(c.key)}</span>
+      </button>`).join('');
+
+    chainGrid.querySelectorAll('[data-chain]').forEach((b) => {
+      b.addEventListener('click', () => {
+        pickedChain = b.dataset.chain;
+        renderChains();
+        validate();
+        addrInput.focus();
+      });
+    });
+  }
+
+  function currentHint() {
+    const c = chains.find((x) => x.key === pickedChain);
+    return c ? c.hint : '先选一个网络';
+  }
+
+  // 前端先做一遍格式校验，规则和服务端一致
+  const RES = {
+    ETH: /^0x[a-fA-F0-9]{40}$/,
+    BSC: /^0x[a-fA-F0-9]{40}$/,
+    TRC20: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,
+    SOL: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
+    BTC: /^(1|3|bc1)[a-zA-HJ-NP-Za-km-z]{25,62}$/,
+  };
+
+  function validate() {
+    const v = addrInput.value.trim();
+    if (!pickedChain) {
+      addrHint.textContent = '先选一个网络';
+      addrHint.className = 'sheet-hint';
+      return false;
+    }
+    if (!v) {
+      addrHint.textContent = currentHint();
+      addrHint.className = 'sheet-hint';
+      return false;
+    }
+    if (!RES[pickedChain] || !RES[pickedChain].test(v)) {
+      addrHint.textContent = '格式不对，' + currentHint();
+      addrHint.className = 'sheet-hint bad';
+      return false;
+    }
+    addrHint.textContent = '地址格式正确';
+    addrHint.className = 'sheet-hint ok';
+    return true;
+  }
+
+  addrInput.addEventListener('input', validate);
+
+  submitBtn.addEventListener('click', async () => {
+    errBox.classList.remove('show');
+    if (!pickedChain) { errBox.textContent = '请先选择收款网络'; errBox.classList.add('show'); return; }
+    const address = addrInput.value.trim();
+    if (!address) { errBox.textContent = '请填写钱包地址'; errBox.classList.add('show'); return; }
+    if (!validate()) { errBox.textContent = '地址格式不对，' + currentHint(); errBox.classList.add('show'); return; }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = '提交中…';
+    try {
+      const r = await api('/api/claim-request', {
+        method: 'POST',
+        body: JSON.stringify({ airdropId: item.id, chain: pickedChain, address }),
+      });
+      closeSheet();
+      toast(r.duplicate ? '这条已经提交过了' : '提交成功，24 小时内到账');
+      item.myRequest = r.request;
+      item.claimed = true;
+      render(item);
+    } catch (e) {
+      errBox.textContent = e.message;
+      errBox.classList.add('show');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '确认领取';
+    }
+  });
+
+  // ---------------------------------------------------------------- 渲染
+  function requestCard(req) {
+    const map = {
+      pending: { text: '处理中 · 预计 24 小时内到账', cls: 'pending' },
+      paid: { text: '已到账', cls: 'paid' },
+      rejected: { text: '已驳回 · 联系客服', cls: 'rejected' },
+    };
+    const s = map[req.status] || map.pending;
     return `
-      <div class="step">
-        <div class="num">${i + 1}</div>
-        <div class="step-body">
-          <div class="step-title">${escapeHtml(title)}</div>
-          ${desc ? `<div class="step-desc">${escapeHtml(desc)}</div>` : ''}
+      <div class="req-card ${s.cls}">
+        <div class="req-head">
+          <span class="req-icon">${req.status === 'paid' ? '✓' : req.status === 'rejected' ? '!' : '⏳'}</span>
+          <span class="req-title">${escapeHtml(s.text)}</span>
         </div>
-        <div class="step-ico" aria-hidden="true">${stepIcon(title)}</div>
+        <div class="req-row"><span>收款网络</span><b>${escapeHtml(req.chainLabel || req.chain)}</b></div>
+        <div class="req-row"><span>收款地址</span><b class="mono">${escapeHtml(req.address)}</b></div>
+        <div class="req-row"><span>提交时间</span><b>${escapeHtml((req.createdAt || '').slice(0, 16).replace('T', ' '))}</b></div>
+        ${req.note ? `<div class="req-note">${escapeHtml(req.note)}</div>` : ''}
       </div>`;
   }
 
-  function render(item) {
-    document.title = item.title;
+  function render(it) {
+    document.title = it.title;
 
-    const expiredTag = item.expired ? '<span class="tag tag-expired">已过期</span>' : '';
-    const ddlTxt = deadlineText(item.deadline);
-    const ddlCls = item.expired ? 'red' : (ddlTxt.indexOf('今晚') >= 0 ? 'red' : '');
+    const hasReq = !!it.myRequest;
+    const ddlTxt = deadlineText(it.deadline);
+    const ddlCls = it.expired ? 'red' : (ddlTxt.indexOf('今晚') >= 0 ? 'red' : '');
 
     wrapEl.innerHTML = `
       <div class="project-card">
-        ${iconHTML(item)}
+        ${iconHTML(it)}
         <div style="min-width:0;flex:1">
-          <h2>${escapeHtml(item.title)}</h2>
-          <div class="reward-line"><small>预估奖励</small> ${escapeHtml(item.reward)}</div>
+          <h2>${escapeHtml(it.title)}</h2>
+          <div class="reward-line"><small>预估奖励</small> ${escapeHtml(it.reward)}</div>
         </div>
       </div>
 
-      ${item.intro ? `<p class="intro">${escapeHtml(item.intro)}</p>` : ''}
+      ${it.intro ? `<p class="intro">${escapeHtml(it.intro)}</p>` : ''}
 
       <div class="facts">
         <div class="fact">
           <div class="k">预估奖励</div>
-          <div class="v green">${escapeHtml(item.reward)}</div>
+          <div class="v green">${escapeHtml(it.reward)}</div>
         </div>
         <div class="fact">
           <div class="k">截止时间</div>
-          <div class="v ${ddlCls}">${escapeHtml(deadlineShort(item.deadline))}</div>
+          <div class="v ${ddlCls}">${escapeHtml(deadlineShort(it.deadline))}</div>
         </div>
         <div class="fact">
           <div class="k">成本</div>
-          <div class="v">${escapeHtml(item.cost || '以官方为准')}</div>
+          <div class="v">${escapeHtml(it.cost || '0 Gas')}</div>
         </div>
       </div>
 
-      <div class="section-title">领取步骤 ${expiredTag}</div>
-      <div class="steps">
-        ${(item.steps && item.steps.length) ? item.steps.map(stepHTML).join('') : '<div class="step"><div class="num">1</div><div class="step-body"><div class="step-title">暂无步骤，请以官方页面说明为准</div></div></div>'}
-      </div>
+      ${hasReq ? requestCard(it.myRequest) : `
+      <div class="howto">
+        <div class="howto-title">领取说明</div>
+        <div class="howto-row"><i>1</i><span>选择收款网络，填写对应的钱包地址</span></div>
+        <div class="howto-row"><i>2</i><span>提交后由项目方统一发放，预计 <b>24 小时内到账</b></span></div>
+        <div class="howto-row"><i>3</i><span>网络和地址必须匹配，填错无法退回</span></div>
+      </div>`}
 
       <div class="actions">
-        <a class="btn btn-primary" id="go-btn" href="${escapeHtml(item.link || '#')}" target="_blank" rel="noopener noreferrer">
-          去官方页面领取 <span>↗</span>
-        </a>
-        <button class="btn ${item.claimed ? 'btn-done' : 'btn-secondary'}" id="claim-btn">
-          ${item.claimed ? '✓ 我已领取' : '☑︎ 我已领取'}
-        </button>
+        ${it.expired
+          ? `<button class="btn btn-expired" disabled>已过截止时间</button>`
+          : hasReq
+            ? `<button class="btn btn-done" id="claim-btn">✓ 已提交领取</button>`
+            : `<button class="btn btn-primary" id="claim-btn">立即领取 <span>→</span></button>`}
       </div>
+
+      ${it.link ? `<a class="official-link" href="${escapeHtml(it.link)}" target="_blank" rel="noopener noreferrer">
+        去项目官网查看 <span>↗</span></a>` : ''}
     `;
 
-    const goBtn = document.getElementById('go-btn');
-    goBtn.addEventListener('click', () => {
-      if (item.expired) toast('该空投已结束，仍可查看官方页面');
-    });
-
-    const claimBtn = document.getElementById('claim-btn');
-    if (item.claimed) {
-      claimBtn.addEventListener('click', () => toast('这条已在「已领取」列表'));
-    } else {
-      claimBtn.addEventListener('click', async () => {
-        claimBtn.disabled = true;
-        try {
-          await api('/api/claimed', { method: 'POST', body: JSON.stringify({ id: item.id }) });
-          claimBtn.className = 'btn btn-done';
-          claimBtn.textContent = '✓ 我已领取';
-          toast('已记录到「已领取」');
-          setTimeout(() => { location.href = '/claimed'; }, 700);
-        } catch (e) {
-          claimBtn.disabled = false;
-          toast('保存失败：' + e.message);
-        }
+    const btn = document.getElementById('claim-btn');
+    if (btn && !it.expired) {
+      btn.addEventListener('click', () => {
+        if (hasReq) { toast('已提交，等待到账'); return; }
+        openSheet();
       });
     }
   }
@@ -129,7 +226,14 @@
     wrapEl.innerHTML = '<div class="empty"><span class="emoji">🤔</span>缺少空投 ID</div>';
   } else {
     api('/api/airdrops/' + encodeURIComponent(id))
-      .then(render)
+      .then((it) => {
+        item = it;
+        render(it);
+        // ?open=1 直接打开领取弹层（调试 / 截图用）
+        if (new URLSearchParams(location.search).get('open') === '1' && !it.myRequest && !it.expired) {
+          setTimeout(openSheet, 350);
+        }
+      })
       .catch((e) => {
         wrapEl.innerHTML = `<div class="empty"><span class="emoji">⚠️</span>${escapeHtml(e.message === '请求失败 404' ? '这条空投不存在或已下架' : e.message)}</div>`;
       });

@@ -26,6 +26,35 @@
   <span><b>安全提示</b>：空投由项目方发放，本 App 仅提供信息，不保管资产，切勿透露助记词。</span>
 </div>
 
+<!-- 领取弹层：选网络 → 填地址 → 确认 -->
+<div class="claim-mask" id="claim-mask">
+  <div class="claim-sheet">
+    <div class="sheet-bar"></div>
+    <div class="sheet-head">
+      <span id="sheet-title">领取空投</span>
+      <button class="sheet-close" id="sheet-close" aria-label="关闭">✕</button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="sheet-label">选择收款网络</div>
+      <div class="chain-grid" id="chain-grid"></div>
+
+      <div class="sheet-label" style="margin-top:18px">填写收款地址</div>
+      <div class="addr-field">
+        <input type="text" id="addr-input" placeholder="粘贴或输入你的钱包地址"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="addr-paste" id="addr-paste">粘贴</button>
+      </div>
+      <div class="sheet-hint" id="addr-hint">先选一个网络</div>
+
+      <div class="sheet-err" id="sheet-err"></div>
+
+      <button class="btn btn-primary" id="sheet-submit">确认领取</button>
+      <div class="sheet-note">提交后预计 <b>24 小时内</b> 到账，可在「已领取」查看进度</div>
+    </div>
+  </div>
+</div>
+
 <script src="/assets/common.js"></script>
 <script src="/assets/detail.js"></script>
 </body>

@@ -20,9 +20,10 @@
     airdrops: [],
     users: [],
     devices: [],
+    claims: [],
     settings: { myPageLink: '', linkLabel: '官方下载链接' },
-    pager: { airdrops: 1, users: 1, devices: 1 },
-    filters: { air: {}, user: {}, dev: {} },
+    pager: { airdrops: 1, users: 1, devices: 1, claims: 1 },
+    filters: { air: {}, user: {}, dev: {}, claim: {} },
   };
 
   let currentIcon = '';
@@ -96,7 +97,7 @@
     document.querySelectorAll('#nav .bd-item').forEach((el) => {
       el.classList.toggle('on', el.dataset.page === page);
     });
-    const titles = { airdrops: '空投列表', users: '用户列表', devices: '设备访问', settings: '全站设置' };
+  const titles = { airdrops: '空投列表', claims: '领取申请', users: '用户列表', devices: '设备访问', settings: '全站设置' };
     $('top-title').textContent = titles[page] || '空投后台';
     render();
   }
@@ -107,6 +108,15 @@
       apiAdmin('/api/admin/airdrops').then((d) => { state.airdrops = d.airdrops || []; }).catch(() => {}),
       apiAdmin('/api/admin/users').then((d) => { state.users = d.users || []; }).catch(() => {}),
       apiAdmin('/api/admin/devices').then((d) => { state.devices = d.devices || []; }).catch(() => {}),
+      apiAdmin('/api/admin/claim-requests').then((d) => {
+        state.claims = d.requests || [];
+        const pending = d.pending || 0;
+        const b = document.getElementById('nav-claims-badge');
+        if (b) b.textContent = pending ? pending : '';
+        if (b) b.style.cssText = pending
+          ? 'margin-left:6px;background:#e5484d;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:99px'
+          : '';
+      }).catch(() => {}),
       apiAdmin('/api/admin/settings').then((d) => { state.settings = d; }).catch(() => {}),
     ];
     await Promise.all(jobs);
@@ -116,6 +126,7 @@
   // ---------------------------------------------------------------- 渲染入口
   function render() {
     if (state.page === 'airdrops') return renderAirdrops();
+    if (state.page === 'claims') return renderClaims();
     if (state.page === 'users') return renderUsers();
     if (state.page === 'devices') return renderDevices();
     if (state.page === 'settings') return renderSettings();
@@ -309,6 +320,132 @@
         await apiAdmin('/api/admin/airdrops/' + id, { method: 'DELETE' });
         toast('已删除');
         await loadAll(); render();
+      });
+    });
+  }
+
+  // ════════════════════════════════ 领取申请
+  function filteredClaims() {
+    const f = state.filters.claim || {};
+    return state.claims.filter((r) => {
+      if (f.status && r.status !== f.status) return false;
+      if (f.kw) {
+        const hay = [r.airdropTitle, r.address, r.username, r.chain, r.chainLabel].join(' ').toLowerCase();
+        if (!hay.includes(f.kw.toLowerCase())) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderClaims() {
+    const list = filteredClaims();
+    const rows = pageOf('claims', list);
+    const pending = state.claims.filter((r) => r.status === 'pending').length;
+
+    const pill = (s) => s === 'paid'
+      ? '<span class="bd-pill ok">已发放</span>'
+      : s === 'rejected'
+        ? '<span class="bd-pill bad">已驳回</span>'
+        : '<span class="bd-pill warn">待处理</span>';
+
+    const body = rows.length ? rows.map((r) => `
+      <tr data-id="${r.id}">
+        <td>
+          <b style="color:#fff">${escapeHtml(r.airdropTitle || '-')}</b>
+          <div style="font-size:11.5px;color:#5b6675;margin-top:2px">${escapeHtml(r.reward || '')}</div>
+        </td>
+        <td>${r.username ? escapeHtml(r.username) : '<span style="color:#5b6675">未登录用户</span>'}</td>
+        <td><span class="bd-pill blue">${escapeHtml(r.chainLabel || r.chain)}</span></td>
+        <td class="mono">${escapeHtml(r.address)}</td>
+        <td class="num">${escapeHtml((r.createdAt || '').slice(0, 19).replace('T', ' '))}</td>
+        <td>${pill(r.status)}</td>
+        <td>
+          <div class="bd-ops">
+            ${r.status !== 'paid' ? '<span class="bd-link" data-act="pay">标记已发放</span>' : ''}
+            ${r.status !== 'rejected' ? '<span class="bd-link" data-act="reject">驳回</span>' : ''}
+            <span class="bd-link" data-act="copy">复制地址</span>
+            <span class="bd-link danger" data-act="del">删除</span>
+          </div>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="7" class="empty-row">还没有收到领取申请</td></tr>';
+
+    pageEl.innerHTML = `
+      ${crumb('用户与数据', '领取申请')}
+      <div class="bd-pagehead">
+        <h1>领取申请</h1>
+        <span style="color:#8b949e;font-size:12.5px">待处理 ${pending} 条 · 用户提交地址后 24 小时内发放</span>
+      </div>
+
+      <div class="bd-card">
+        <div class="bd-filters">
+          <div class="bd-field"><label>空投 / 地址 / 用户</label>
+            <input type="text" id="c-kw" placeholder="模糊匹配" value="${escapeHtml((state.filters.claim || {}).kw || '')}"></div>
+          <div class="bd-field"><label>状态</label>
+            <select id="c-status">
+              <option value="">全部</option>
+              <option value="pending">待处理</option>
+              <option value="paid">已发放</option>
+              <option value="rejected">已驳回</option>
+            </select></div>
+          <div class="bd-filter-actions">
+            <button class="bd-btn" id="c-reset">重置</button>
+            <button class="bd-btn primary" id="c-search">查询</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bd-card">
+        <div class="head">申请记录 <span style="color:#8b949e;font-weight:400;font-size:12.5px">共 ${list.length} 条</span></div>
+        <div class="bd-table-wrap">
+          <table class="bd-table">
+            <thead><tr>
+              <th>空投</th><th>用户</th><th>网络</th><th>收款地址</th><th>提交时间</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+        ${pager('claims', list.length, state.pager.claims)}
+      </div>`;
+
+    if ((state.filters.claim || {}).status) $('c-status').value = state.filters.claim.status;
+
+    $('c-search').addEventListener('click', () => {
+      state.filters.claim = { kw: $('c-kw').value.trim(), status: $('c-status').value };
+      state.pager.claims = 1;
+      render();
+    });
+    $('c-reset').addEventListener('click', () => { state.filters.claim = {}; state.pager.claims = 1; render(); });
+    $('c-kw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('c-search').click(); });
+
+    bindPager();
+
+    pageEl.querySelectorAll('tr[data-id]').forEach((tr) => {
+      const id = tr.dataset.id;
+      const rec = state.claims.find((x) => x.id === id);
+      if (!rec) return;
+
+      const setStatus = async (status) => {
+        await apiAdmin('/api/admin/claim-requests/' + id, { method: 'PATCH', body: JSON.stringify({ status }) });
+        toast(status === 'paid' ? '已标记发放' : status === 'rejected' ? '已驳回' : '已改回待处理');
+        await loadAll();
+        render();
+      };
+
+      tr.querySelector('[data-act="pay"]')?.addEventListener('click', () => setStatus('paid'));
+      tr.querySelector('[data-act="reject"]')?.addEventListener('click', () => {
+        if (!confirm(`驳回「${rec.username || '该用户'}」的这条申请？`)) return;
+        setStatus('rejected');
+      });
+      tr.querySelector('[data-act="copy"]')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(rec.address); toast('地址已复制'); }
+        catch (e) { prompt('复制地址：', rec.address); }
+      });
+      tr.querySelector('[data-act="del"]')?.addEventListener('click', async () => {
+        if (!confirm('删除这条申请记录？')) return;
+        await apiAdmin('/api/admin/claim-requests/' + id, { method: 'DELETE' });
+        toast('已删除');
+        await loadAll();
+        render();
       });
     });
   }
