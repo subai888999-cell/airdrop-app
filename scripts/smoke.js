@@ -73,8 +73,9 @@ async function req(path, opts = {}) {
   const claim = await req('/api/claimed', { method: 'POST', body: JSON.stringify({ id }) });
   ok('领取成功', claim.status === 200);
   const boot4 = await req('/api/bootstrap');
-  const target = boot4.data.airdrops.find((a) => a.id === id);
-  ok('状态标记为已领取', target && target.claimed === true);
+  const stillInList = boot4.data.airdrops.some((a) => a.id === id);
+  const inClaimed = boot4.data.claimed.some((c) => c.airdropId === id);
+  ok('领取后移出首页并进入已领取列表', !stillInList && inClaimed);
   const claim2 = await req('/api/claimed', { method: 'POST', body: JSON.stringify({ id }) });
   ok('重复领取不重复记录', claim2.data.claimed.filter((c) => c.airdropId === id).length === 1);
   const unclaim = await req('/api/claimed/' + id, { method: 'DELETE' });

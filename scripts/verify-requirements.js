@@ -41,10 +41,9 @@ const created = [];
   const boot = await api('/api/bootstrap');
   const st = boot.data.stats;
 
-  rec('页面1 首页', '1.1', '顶部：日期',
-    read('public/assets/home.js').includes('dateLabel(new Date())') &&
-    read('ios/AirdropApp/Views/HomeView.swift').includes('Fmt.dateLabel()'),
-    'home.js + HomeView.swift 用系统日期实时渲染「2026年12月10日 · 星期四」');
+  rec('页面1 首页', '1.1', '首页不显示日期行（按最新要求删除）',
+    !read('public/index.html').includes('today-label'),
+    'index.html 已删除日期行，首页只保留标题');
 
   rec('页面1 首页', '1.2', '顶部：今日可领数量',
     typeof st.claimable === 'number',
@@ -90,10 +89,9 @@ const created = [];
     detailJs.includes('claim-mask') && detailJs.includes('/api/chains') && !detailJs.includes('领取步骤'),
     '详情页不再显示 3 步教程，改为「立即领取」弹层：5 种网络（ETH/BSC/TRC20/SOL/BTC）+ 地址校验');
 
-  rec('页面2 详情', '2.4', '按钮：去项目官网（跳外部浏览器）',
-    detailJs.includes('target="_blank"') &&
-    read('ios/AirdropApp/Views/DetailView.swift').includes('openURL(url)'),
-    '网页 target=_blank 新窗口；iOS 用 openURL 交给 Safari');
+  rec('页面2 详情', '2.4', '不显示「去项目官网查看」跳转（按最新要求删除）',
+    !detailJs.includes('official-link'),
+    'detail.js 已移除官网链接，页面只保留领取入口');
 
   rec('页面2 详情', '2.5', '按钮：立即领取（选网络填地址 → 存入已领取）',
     detailJs.includes('立即领取') && detailJs.includes('/api/claim-request') && detailJs.includes('24 小时内'),
@@ -112,11 +110,12 @@ const created = [];
     body: JSON.stringify({ airdropId: f.id, chain: 'ERC20', address: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb1' }),
   });
   const afterClaim = await api('/api/bootstrap');
-  const target = afterClaim.data.airdrops.find(x => x.id === f.id);
+  const goneFromHome = !afterClaim.data.airdrops.some(x => x.id === f.id);
+  const inClaimedList = afterClaim.data.claimed.some(c => c.airdropId === f.id);
 
-  rec('页面3 已领取', '3.1', '提交领取后进入已领取列表',
-    claimReq.status === 200 && target && target.claimed === true,
-    `提交地址后 claimed=${target && target.claimed}，共 ${afterClaim.data.claimed.length} 条记录`);
+  rec('页面3 已领取', '3.1', '提交领取后从首页移除并进入已领取列表',
+    claimReq.status === 200 && goneFromHome && inClaimedList,
+    `首页已移除=${goneFromHome}，已领取共 ${afterClaim.data.claimed.length} 条`);
 
   rec('页面3 已领取', '3.2', '显示本月已领数量',
     read('public/assets/claimed.js').includes('getMonth()') &&
