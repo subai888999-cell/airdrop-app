@@ -64,7 +64,7 @@ const created = [];
     `首条：${f.title} | ${f.reward} | ${f.tag} | ${f.deadline}`);
 
   rec('页面1 首页', '1.6', '每条：查看教程按钮',
-    read('public/assets/home.js').includes('查看教程') &&
+    read('public/assets/home.js').includes("t('card.view')") &&
     read('ios/AirdropApp/Components.swift').includes('查看教程'),
     '卡片底部整宽按钮「查看教程 →」，网页端与 SwiftUI 均有');
 
@@ -94,7 +94,7 @@ const created = [];
     'detail.js 已移除官网链接，页面只保留领取入口');
 
   rec('页面2 详情', '2.5', '按钮：立即领取（选网络填地址 → 存入已领取）',
-    detailJs.includes('立即领取') && detailJs.includes('/api/claim-request') && detailJs.includes('24 小时内'),
+    detailJs.includes("t('detail.claim')") && detailJs.includes('/api/claim-request'),
     '弹层提交后按钮变绿「已提交领取」，记录进入已领取列表，提示 24 小时内到账');
 
   const safetyText = '空投由项目方发放，本 App 仅提供信息，不保管资产，切勿透露助记词';

@@ -123,11 +123,11 @@ let uid = null;
   // 我的页面
   const myJs = read('public/assets/my.js');
   rec('新增1 注册', '1.14', '未登录：大按钮「注册 / 登录」+ 小字提示',
-    myJs.includes('还没有账号') && myJs.includes('注册后可以分享链接，提前收到空投信息'),
+    myJs.includes("t('my.noAccount')") && myJs.includes("t('my.hint')"),
     '文案与需求一致');
 
   rec('新增1 注册', '1.15', '已登录：用户名 + 我的已领取 + 专属分享链接',
-    myJs.includes('user-name') && myJs.includes('我的已领取') && myJs.includes('shareCode'),
+    myJs.includes('user-name') && myJs.includes("t('my.claimed')") && myJs.includes('shareCode'),
     '三块都在「我的」页渲染');
 
   const share = await req('/api/auth/share', { method: 'POST', headers: { 'x-user-token': token }, body: '{}' });
@@ -222,7 +222,7 @@ let uid = null;
     '链接存在 db.settings 里，不按用户区分');
 
   rec('新增3 链接框', '3.7', '和「专属分享链接」是两个不同的东西',
-    myJs.includes('我的专属分享链接') && myJs.includes('/s/') &&
+    myJs.includes("t('my.shareTitle')") && myJs.includes('/s/') &&
     myJs.includes('myPageLink'),
     '专属链接 = /s/<用户shareCode>（每人不同，用于开通推送）；通用链接 = 后台统一设置');
 
