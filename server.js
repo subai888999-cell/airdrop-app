@@ -223,11 +223,14 @@ function publicState(req) {
   const live = list.filter((a) => !a.expired);
   const unclaimedLive = live.filter((a) => !a.claimed);
   const maxReward = live.length ? Math.max(...live.map((a) => a.rewardMax)) : 0;
+  // 今日可领条目的预估上限累加，比如 $40 + $40 + $25 = $105
+  const totalReward = Math.round(live.reduce((s, a) => s + (a.rewardMax || 0), 0));
   return {
     serverTime: nowISO(),
     stats: {
       claimable: unclaimedLive.length,
       maxReward,
+      totalReward,
       totalToday: live.length,
     },
     airdrops: list,

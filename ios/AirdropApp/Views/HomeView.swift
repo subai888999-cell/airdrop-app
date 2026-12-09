@@ -86,8 +86,8 @@ struct HomeView: View {
     }
 
     private var bannerText: String {
-        if model.stats.maxReward > 0 {
-            return "今日 \(model.stats.claimable) 个可领，最高 $\(Int(model.stats.maxReward))"
+        if model.stats.total > 0 {
+            return "今日 \(model.stats.claimable) 个可领，合计 $\(Int(model.stats.total))"
         }
         return "今日 \(model.stats.claimable) 个可领"
     }

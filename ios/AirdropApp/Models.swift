@@ -35,9 +35,14 @@ struct Airdrop: Codable, Identifiable, Hashable {
 struct Stats: Codable {
     var claimable: Int
     var maxReward: Double
+    /// 今日可领条目的预估上限累加（$40 + $40 + $25 = $105）
+    var totalReward: Double?
     var totalToday: Int
 
-    static let empty = Stats(claimable: 0, maxReward: 0, totalToday: 0)
+    static let empty = Stats(claimable: 0, maxReward: 0, totalReward: 0, totalToday: 0)
+
+    /// 顶部展示用：优先合计，旧数据没有 totalReward 时退回单条最高
+    var total: Double { totalReward ?? maxReward }
 }
 
 // MARK: - 领取记录

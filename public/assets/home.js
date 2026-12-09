@@ -45,7 +45,7 @@
 
   function render(data) {
     const items = data.airdrops || [];
-    const s = data.stats || { claimable: 0, maxReward: 0 };
+    const s = data.stats || { claimable: 0, maxReward: 0, totalReward: 0 };
 
     if (!items.length) {
       bannerEl.textContent = '今日暂无空投';
@@ -53,8 +53,10 @@
       return;
     }
 
-    const maxTxt = s.maxReward > 0 ? `，最高 <b>$${s.maxReward}</b>` : '';
-    bannerEl.innerHTML = `今日 <b>${s.claimable}</b> 个可领${maxTxt}`;
+    // 合计 = 所有可领条目预估上限相加（$40 + $40 + $25 = $105）
+    const total = s.totalReward != null ? s.totalReward : s.maxReward;
+    const totalTxt = total > 0 ? `，合计 <b>$${total}</b>` : '';
+    bannerEl.innerHTML = `今日 <b>${s.claimable}</b> 个可领${totalTxt}`;
 
     listEl.innerHTML = items.map(cardHTML).join('');
 

@@ -373,7 +373,7 @@ function backBtn(target){
 function homeView(){
   const live = state.items.filter(i=>!i.expired);
   const unclaimed = live.filter(i=>!i.claimed).length;
-  const maxReward = live.length ? Math.max(...live.map(i=>Math.max(...(String(i.reward).match(/\d+/g)||[0]).map(Number)))) : 0;
+  const totalReward = live.reduce((s,i)=>s+Math.max(...(String(i.reward).match(/\d+/g)||[0]).map(Number)),0);
 
   const cards = state.items.map(it=>{
     const ddl = it.expired ? '<span class="ddl">已结束</span>'
@@ -402,7 +402,7 @@ function homeView(){
   </div>
   <div class="scroll">
     <div class="banner"><span class="emoji">🎁</span>
-      <span class="txt">今日 ${unclaimed} 个可领${maxReward>0?`，最高 $${maxReward}`:''}</span></div>
+      <span class="txt">今日 ${unclaimed} 个可领${totalReward>0?`，合计 ${totalReward}`:''}</span></div>
     <h1 class="big">今日空投</h1>
     <div class="sub">2026年12月10日 · 星期四</div>
     ${cards}

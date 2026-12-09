@@ -50,9 +50,9 @@ const created = [];
     typeof st.claimable === 'number',
     `接口 stats.claimable = ${st.claimable}（= 未过期且未领取）`);
 
-  rec('页面1 首页', '1.3', '顶部：今日最高预估奖励',
-    typeof st.maxReward === 'number' && st.maxReward > 0,
-    `接口 stats.maxReward = $${st.maxReward}（自动从 $20-$40 这类区间取上限）`);
+  rec('页面1 首页', '1.3', '顶部：今日合计预估奖励',
+    typeof st.totalReward === 'number' && st.totalReward > 0,
+    `接口 stats.totalReward = $${st.totalReward}（= 所有可领条目预估上限相加，如 $40+$40+$25=$105）`);
 
   rec('页面1 首页', '1.4', '列表每天 3-5 条',
     boot.data.airdrops.length >= 3,
