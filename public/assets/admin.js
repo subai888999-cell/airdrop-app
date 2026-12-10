@@ -23,7 +23,16 @@
     claims: [],
     settings: { myPageLink: '', linkLabel: '官方下载链接' },
     pager: { airdrops: 1, users: 1, devices: 1, claims: 1 },
-    filters: { air: {}, user: {}, dev: {}, claim: {} },
+    filters: {
+    air: {}, user: {},
+    dev: (function () {
+      const q = new URLSearchParams(location.search);
+      const from = q.get('from') || '';
+      const to = q.get('to') || '';
+      return (from || to) ? { from: from, to: to } : {};
+    })(),
+    claim: {},
+  },
   };
 
   let currentIcon = '';
@@ -570,6 +579,15 @@
   }
 
   // ════════════════════════════════ 设备访问
+  /** ISO 时间 -> 本地 YYYY-MM-DD */
+  function localDay(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    const p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
   function filteredDevices() {
     const f = state.filters.dev;
     return state.devices.filter((d) => {
@@ -579,8 +597,18 @@
       }
       if (f.reg === 'yes' && !d.registered) return false;
       if (f.reg === 'no' && d.registered) return false;
+      // 时间区间（按首次打开的本地日期，含首尾两天）
+      const day = localDay(d.firstOpenAt);
+      if (f.from && (!day || day < f.from)) return false;
+      if (f.to && (!day || day > f.to)) return false;
       return true;
     });
+  }
+
+  function rangeLabel(f) {
+    if (!f || (!f.from && !f.to)) return '全部时间 ·';
+    if (f.from && f.to && f.from === f.to) return f.from + ' ·';
+    return (f.from || '最早') + ' 至 ' + (f.to || '今天') + ' ·';
   }
 
   function renderDevices() {
@@ -594,11 +622,13 @@
         <td class="mono">${escapeHtml(d.ip || '')}</td>
         <td>${escapeHtml(d.region || '未知')}</td>
         <td class="num">${escapeHtml((d.firstOpenAt || '').slice(0, 19).replace('T', ' '))}</td>
+        <td class="num">${escapeHtml((d.lastSeenAt || d.firstOpenAt || '').slice(0, 19).replace('T', ' '))}</td>
+        <td class="num">${d.visitCount || 1}</td>
         <td>${d.registered
           ? `<span class="bd-pill ok">已注册 · ${escapeHtml(d.username || '')}</span>`
           : '<span class="bd-pill off">未注册</span>'}</td>
         <td><span class="bd-link danger" data-act="del">删除</span></td>
-      </tr>`).join('') : '<tr><td colspan="7" class="empty-row">还没有设备上报</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="9" class="empty-row">该时间区间内没有设备上报</td></tr>';
 
     pageEl.innerHTML = `
       ${crumb('数据统计', '设备访问')}
@@ -617,6 +647,19 @@
               <option value="yes">已注册</option>
               <option value="no">未注册</option>
             </select></div>
+          <div class="bd-field"><label>首次打开</label>
+            <div style="display:flex;align-items:center;gap:6px">
+              <input type="date" id="d-from" value="${escapeHtml(state.filters.dev.from || '')}" style="min-width:135px">
+              <span style="color:var(--bd-text-3);font-size:12px">至</span>
+              <input type="date" id="d-to" value="${escapeHtml(state.filters.dev.to || '')}" style="min-width:135px">
+            </div></div>
+          <div class="bd-field"><label>快捷</label>
+            <div style="display:flex;gap:6px">
+              <button class="bd-btn sm" data-range="today">今天</button>
+              <button class="bd-btn sm" data-range="7">近 7 天</button>
+              <button class="bd-btn sm" data-range="30">近 30 天</button>
+              <button class="bd-btn sm" data-range="all">全部</button>
+            </div></div>
           <div class="bd-filter-actions">
             <button class="bd-btn" id="d-reset">重置</button>
             <button class="bd-btn primary" id="d-search">查询</button>
@@ -625,11 +668,11 @@
       </div>
 
       <div class="bd-card">
-        <div class="head">设备数据 <span style="color:var(--bd-text-2);font-weight:400;font-size:12.5px">共 ${list.length} 台 · 不采集定位/通讯录/相册/设备唯一标识</span></div>
+        <div class="head">设备数据 <span style="color:var(--bd-text-2);font-weight:400;font-size:12.5px">${rangeLabel(state.filters.dev)} 共 ${list.length} 台</span></div>
         <div class="bd-table-wrap">
           <table class="bd-table">
             <thead><tr>
-              <th>机型</th><th>系统</th><th>IP</th><th>地区</th><th>首次打开</th><th>注册状态</th><th>操作</th>
+              <th>机型</th><th>系统</th><th>IP</th><th>地区</th><th>首次打开</th><th>最后活跃</th><th class="num">访问</th><th>注册状态</th><th>操作</th>
             </tr></thead>
             <tbody>${body}</tbody>
           </table>
@@ -640,9 +683,46 @@
     if (state.filters.dev.reg) $('d-reg').value = state.filters.dev.reg;
 
     $('d-search').addEventListener('click', () => {
-      state.filters.dev = { kw: $('d-kw').value.trim(), reg: $('d-reg').value };
+      state.filters.dev = {
+        kw: $('d-kw').value.trim(),
+        reg: $('d-reg').value,
+        from: ($('d-from') || {}).value || '',
+        to: ($('d-to') || {}).value || '',
+      };
       state.pager.devices = 1;
       render();
+    });
+
+    // 快捷时间区间
+    pageEl.querySelectorAll('[data-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const r = btn.getAttribute('data-range');
+        const today = new Date();
+        const fmt = (dt) => {
+          const p = (x) => String(x).padStart(2, '0');
+          return dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate());
+        };
+        let from = '', to = '';
+        if (r === 'today') {
+          from = to = fmt(today);
+        } else if (r === '7' || r === '30') {
+          const d0 = new Date(today);
+          d0.setDate(d0.getDate() - (Number(r) - 1));
+          from = fmt(d0);
+          to = fmt(today);
+        }
+        state.filters.dev = {
+          ...state.filters.dev,
+          from, to,
+        };
+        state.pager.devices = 1;
+        render();
+      });
+    });
+
+    ['d-from', 'd-to'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('change', () => $('d-search').click());
     });
     $('d-reset').addEventListener('click', () => { state.filters.dev = {}; state.pager.devices = 1; render(); });
     $('d-kw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('d-search').click(); });

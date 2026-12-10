@@ -1,6 +1,6 @@
 {
   "lang": "zh",
-  "updatedAt": "2026-12-10T19:18:57.325Z",
+  "updatedAt": "2026-12-10T20:39:38.800Z",
   "count": 40,
   "sources": [
     {
@@ -30,7 +30,20 @@
   ],
   "items": [
     {
-      "id": "panews_1796928818000_xjc5j",
+      "id": "panews_1796931660000_lll1y",
+      "title": "现货黄金跌破3700美元关口",
+      "link": "https://www.panewslab.com/zh/articles/01a26179-2b06-75b2-9ffa-3665f37f5c72",
+      "summary": "PANews 12月11日消息，现货黄金跌破3700美元/盎司整数关口，现报3696.59美元，日内跌幅3.55%。",
+      "image": "https://uploads.panewslab.com/5bee5808-d018-409d-9257-89c453c91b2b",
+      "source": "PA快讯",
+      "sourceKey": "panews",
+      "lang": "zh",
+      "color": "#2f6bf5",
+      "ts": 1796931660000,
+      "time": "2026-12-10T19:41:00.000Z"
+    },
+    {
+      "id": "panews_1796928818000_q3085",
       "title": "数据：比特币长期持有者崩盘三日向交易所转入51亿美元，创历史新高",
       "link": "https://www.panewslab.com/zh/articles/01a2614d-de7b-7328-8975-e2ed16ee3f94",
       "summary": "PANews 12月11日消息，据glassnode监测，比特币长期持有者在崩盘的三天内向交易所转入51亿美元，创历史新高。自12月5日低点以来，其转入速度已大幅放缓，接近崩盘前的常规水平。",
@@ -43,7 +56,7 @@
       "time": "2026-12-10T18:53:38.000Z"
     },
     {
-      "id": "panews_1796927587000_qezfq",
+      "id": "panews_1796927587000_tn9qg",
       "title": "阿联酋央行持牌迪拉姆稳定币DDSC采用Chainlink",
       "link": "https://www.panewslab.com/zh/articles/01a2613b-1a33-70d7-9137-790949af3f46",
       "summary": "PANews 12月11日消息，据Cointelegraph报道，阿联酋央行持牌的迪拉姆稳定币DDSC已采用Chainlink进行储备验证和链上分发。DDSC由IHC、First Abu Dhabi Bank和Sirius International Holding联合发起，通过AEDC Stablecoin Network & Distribution LLC发行，运行于ADI Chain，阿联",
@@ -56,7 +69,7 @@
       "time": "2026-12-10T18:33:07.000Z"
     },
     {
-      "id": "panews_1796925896000_g09yz",
+      "id": "panews_1796925896000_h1cvd",
       "title": "链上记录：World Liberty Financial通过自有代币与存款借入并偿还债务",
       "link": "https://www.panewslab.com/zh/articles/01a26121-4e47-7136-ad24-a47a3fec65ec",
       "summary": "PANews 12月11日消息，据CoinDesk报道，特朗普家族加密业务去年收入超过10亿美元，区块链记录显示，World Liberty Financial同时充当贷款方、借款方和存款方。该DeFi平台利用其自有代币和存款进行借入，随后偿还债务。",
@@ -69,7 +82,7 @@
       "time": "2026-12-10T18:04:56.000Z"
     },
     {
-      "id": "panews_1796924982000_69ot2",
+      "id": "panews_1796924982000_wqtvk",
       "title": "美银行业监管机构确定巴塞尔III终局规则，加密资本标准待定",
       "link": "https://www.panewslab.com/zh/articles/01a26113-575b-70de-a681-80728361820d",
       "summary": "PANews 12月11日消息，据Eleanor Terrett在X平台发文称，美国银行业监管机构于12月10日敲定了市场等待已久的巴塞尔III终局规则，以确定银行资本标准。她表示，联邦银行业监管机构将对在资产负债表上持有加密资产或从事加密活动的银行采用何种资本要求，目前仍有待观察。美联储负责监管的副主席Michelle Bowman此前曾表示，美国不会按现有形式实施巴塞尔委员会的加密资本标准，其",
@@ -82,7 +95,7 @@
       "time": "2026-12-10T17:49:42.000Z"
     },
     {
-      "id": "panews_1796920043000_b88uw",
+      "id": "panews_1796920043000_h9gzt",
       "title": "FDIC批准GENIUS Act稳定币发行人监管最终规则",
       "link": "https://www.panewslab.com/zh/articles/01a260c7-f3c7-7647-982b-63d06e1420cb",
       "summary": "PANews 12月11日消息，据CoinDesk报道，美国联邦存款保险公司（FDIC）投票通过一项监管稳定币发行人的最终规则，成为继货币监理署（OCC）之后又一完成相关规则制定的监管机构，目前尚待美联储跟进。",
@@ -95,7 +108,7 @@
       "time": "2026-12-10T16:27:23.000Z"
     },
     {
-      "id": "panews_1796918395000_hoq85",
+      "id": "panews_1796918395000_ymvlo",
       "title": "美至少7州因AI网络攻击关闭失业保险门户，劳工部已启动刑事调查",
       "link": "https://www.panewslab.com/zh/articles/01a260ae-c1a9-7548-9c6f-090e09928b6f",
       "summary": "PANews 12月10日消息，据多家媒体报道，一波由人工智能驱动的网络攻击已波及美国至少17个州的失业保险系统，迫使至少7个州主动关闭线上申领门户网站以保护用户数据。报道称，攻击活动自12月4日前后开始，涉及冒用已故人员姓名提交欺诈性申领以及异常篡改申领人银行账户和邮箱信息。美国劳工部及监察长办公室已联合各州就相关网络攻击事件展开刑事调查。",
@@ -108,7 +121,7 @@
       "time": "2026-12-10T15:59:55.000Z"
     },
     {
-      "id": "panews_1796918177000_ghanh",
+      "id": "panews_1796918177000_pd7k3",
       "title": "Sky生态Osero扩展机构信贷业务，获最高25亿美元配置额度",
       "link": "https://www.panewslab.com/zh/articles/01a260ab-6e98-773e-b126-23ad8f7a6932",
       "summary": "PANews 12月10日消息，Sky生态资本配置平台Osero在X平台发帖称，正式推出机构信贷资本配置工具Osero Foundry，并将获得来自Sky最高25亿美元的配置额度。该工具将机构信贷项目与Sky规模83亿美元资产负债表中的稳定币流动性相连，由Osero负责信贷承销与融资架构设计，并投入总计1000万美元自有次级风险资本。",
@@ -121,7 +134,7 @@
       "time": "2026-12-10T15:56:17.000Z"
     },
     {
-      "id": "panews_1796917932000_ieo7r",
+      "id": "panews_1796917932000_jgup7",
       "title": "白宫经济顾问哈塞特：美国需尽可能快地转向后量子安全",
       "link": "https://www.panewslab.com/zh/articles/01a260a7-b095-7244-bfd0-2619568ba7ac",
       "summary": "PANews 12月10日消息，据First Squawk报道，美国白宫国家经济委员会主任Kevin Hassett（哈塞特）表示，美国需要尽可能快地转向后量子安全。此外，他表示将听取有关美国劳工部遭遇网络攻击报道的简报。",
@@ -134,7 +147,7 @@
       "time": "2026-12-10T15:52:12.000Z"
     },
     {
-      "id": "panews_1796917325000_l4g6n",
+      "id": "panews_1796917325000_w2ejs",
       "title": "特朗普：美联储正在竭尽全力扼杀美国历史上潜在最伟大的经济",
       "link": "https://www.panewslab.com/zh/articles/01a2609e-6e28-741b-be4f-67ad31b7d8f4",
       "summary": "PANews 12月10日消息，美国总统特朗普：美联储正在竭尽全力扼杀美国历史上潜在最伟大的经济。",
@@ -147,7 +160,7 @@
       "time": "2026-12-10T15:42:05.000Z"
     },
     {
-      "id": "panews_1796917278000_f30k8",
+      "id": "panews_1796917278000_7vfyd",
       "title": "SpaceXSI：预计社区投资将达到1640亿美元",
       "link": "https://www.panewslab.com/zh/articles/01a2609d-b686-7462-9152-1d3db59bf93d",
       "summary": "PANews 12月10日消息，SpaceXSI：致力于打造超级智能，为人类创造一个更加令人振奋、更加富足的未来；预计社区投资将达到1640亿美元。",
@@ -160,7 +173,7 @@
       "time": "2026-12-10T15:41:18.000Z"
     },
     {
-      "id": "panews_1796917175000_bhnws",
+      "id": "panews_1796917175000_5gnun",
       "title": "Vitalik：以太坊核心开发者同意精简H*升级，为PQAI共识升级让路",
       "link": "https://www.panewslab.com/zh/articles/01a2609c-24ab-75b5-9f4a-415634c1e23b",
       "summary": "PANews 12月10日消息，以太坊联合创始人Vitalik Buterin发帖称，在刚结束的以太坊全体核心开发者会议（ACD）上，核心开发者同意从H*升级中移除非关键EIP，为快速升级到PQAI共识扫清道路。会议还讨论了该升级的首个详细规范提案pq-orbit。按这个提案，余额高于较高门槛（例如2048 ETH，也可能动态设定）的验证者每个区块都参与证明，其余验证者只在被随机抽中时参与。两类验",
@@ -173,7 +186,7 @@
       "time": "2026-12-10T15:39:35.000Z"
     },
     {
-      "id": "panews_1796917055000_2qz4p",
+      "id": "panews_1796917055000_162r4",
       "title": "3倍杠杆比特币ETF上市首30分钟下跌8.5%",
       "link": "https://www.panewslab.com/zh/articles/01a2609a-50a1-75aa-9325-b0b36a7b5890",
       "summary": "PANews 12月10日消息，彭博ETF分析师Eric Balchunas发帖称，一只3倍杠杆比特币ETF已上市交易，有成交量，但开盘后30分钟内下跌8.5%。他还提到，当天上市的3倍杠杆ETF约有9只，跟踪标的包括原油、天然气、白银、以太坊等。",
@@ -186,7 +199,7 @@
       "time": "2026-12-10T15:37:35.000Z"
     },
     {
-      "id": "panews_1796916909000_mzmd4",
+      "id": "panews_1796916909000_pkflj",
       "title": "黄金日内跌超100美元，现货白银跌超6%",
       "link": "https://www.panewslab.com/zh/articles/01a26098-16c9-718d-be88-8d8b07614543",
       "summary": "PANews 12月10日消息，现货金银持续走低，现货黄金日内跌超100美元，跌破3740美元/盎司，日内跌2.45%。现货白银日内暴跌6.00%，现报44.15美元/盎司。",
@@ -199,7 +212,7 @@
       "time": "2026-12-10T15:35:09.000Z"
     },
     {
-      "id": "panews_1796916687000_lk2m8",
+      "id": "panews_1796916687000_o4n4j",
       "title": "美股三大股指持续下挫，道指跌超千点，跌幅超2%",
       "link": "https://www.panewslab.com/zh/articles/01a26094-b281-76d0-9003-4b211e13fb12",
       "summary": "PANews 12月10日消息，据币安行情：美股三大股指持续下挫，道指跌超千点，跌幅超2%；标普500指数跌1.47%，纳指跌1.27%。费城半导体指数跌超2%，英特尔(INTC.O)、微芯科技(MCHP.O)跌超4%，高通(QCOM.O)跌3.5%，英伟达(NVDA.O)跌超3%，台积电(TSM.N)跌2.6%。",
@@ -212,7 +225,7 @@
       "time": "2026-12-10T15:31:27.000Z"
     },
     {
-      "id": "panews_1796916600000_5rgu2",
+      "id": "panews_1796916600000_qj3um",
       "title": "过去24小时全网合约爆仓5.34亿美元，主爆多单",
       "link": "https://www.panewslab.com/zh/articles/01a26093-5e2d-7076-828e-10e59e76733f",
       "summary": "PANews 12月10日消息，CoinGlass数据显示，过去24小时加密货币市场全网合约爆仓5.34亿美元，其中多单爆仓3.57亿美元，空单爆仓1.77亿美元。BTC爆仓总金额3.09亿美元，ETH爆仓总金额8669.03万美元。最大单笔爆仓单发生在Binance-BTCUSDT，价值1143.57万美元。",
@@ -225,7 +238,7 @@
       "time": "2026-12-10T15:30:00.000Z"
     },
     {
-      "id": "panews_1796916432000_rs6c2",
+      "id": "panews_1796916432000_7swx1",
       "title": "哈塞特：我认为加息并不合理，美联储理事昨日表明他们是独立的",
       "link": "https://www.panewslab.com/zh/articles/01a26090-cfc6-7758-842d-3f06ea6ee21f",
       "summary": "PANews 12月10日消息，美国白宫国家经济委员会主任哈塞特：通胀数据非常出色。通胀形势“远比媒体报道的要好得多”。我认为加息并不合理。（关于CPI报告）我们将看到更多像这样的月份。美联储理事昨日表明他们是独立的。",
@@ -238,7 +251,7 @@
       "time": "2026-12-10T15:27:12.000Z"
     },
     {
-      "id": "panews_1796916249000_ahn5c",
+      "id": "panews_1796916249000_9tbde",
       "title": "数据：代币化股票市值达57亿美元，较2024年初增长近250倍",
       "link": "https://www.panewslab.com/zh/articles/01a2608e-056b-7392-9120-9b5aab180146",
       "summary": "PANews 12月10日消息，据Token Terminal数据显示，代币化股票市值自2024年初以来已增长近250倍，目前已达57亿美元。其中，按链上市值计算规模最大的单一资产为Solana上的Bullish（BLSH），市值达13亿美元；其次为BNB Chain上的代币化英伟达股票（NVDAb），市值为2.104亿美元。",
@@ -251,7 +264,7 @@
       "time": "2026-12-10T15:24:09.000Z"
     },
     {
-      "id": "panews_1796916157000_s05aw",
+      "id": "panews_1796916157000_3ofgu",
       "title": "Robinhood Crypto现已上线Pons（PONS）",
       "link": "https://www.panewslab.com/zh/articles/01a2608c-9be9-750b-b2c3-08703691c1c2",
       "summary": "PANews 12月10日消息，Robinhood在X平台发帖称，现已在Robinhood Crypto上线新资产Pons（PONS）交易。公开资料显示，PONS为基于Robinhood Chain构建的生态代币及代币发行平台相关资产。",
@@ -264,7 +277,7 @@
       "time": "2026-12-10T15:22:37.000Z"
     },
     {
-      "id": "panews_1796916052000_y3jb0",
+      "id": "panews_1796916052000_ssc3y",
       "title": "Ledger与Foundation硬件钱包完成实验性比特币后量子交易签名",
       "link": "https://www.panewslab.com/zh/articles/01a2608b-037e-730f-b816-ac4f5566edf1",
       "summary": "PANews 12月10日消息，据Bitcoin Magazine称，有人已用Ledger和Foundation的比特币硬件钱包签署了实验性后量子交易。测试在SHRINCSnet上进行。据报告，Ledger完成一次签名约需1分钟，Foundation的Passport Prime不到15秒。",
@@ -277,7 +290,7 @@
       "time": "2026-12-10T15:20:52.000Z"
     },
     {
-      "id": "panews_1796915635000_uvjej",
+      "id": "panews_1796915635000_ik5mq",
       "title": "Kraken将上线VERONA（原XION）交易",
       "link": "https://www.panewslab.com/zh/articles/01a26084-a381-742d-9ddb-0f7883b96181",
       "summary": "PANews 12月10日消息，Kraken Listings在X平台发帖称，Kraken即将上线VERONA（原XION）交易，交易将于12月11日开启。Verona致力于使用户验证的数据具备可携带性、隐私性和可编程性，VERONA为其原生代币，用于治理和链上结算。",
@@ -290,7 +303,7 @@
       "time": "2026-12-10T15:13:55.000Z"
     },
     {
-      "id": "panews_1796915422000_p0jig",
+      "id": "panews_1796915422000_oijkt",
       "title": "Plural与Tempo合作将AssetOS基建融资平台引入链上",
       "link": "https://www.panewslab.com/zh/articles/01a26081-64a9-751f-ab22-13e93f8bec02",
       "summary": "PANews 12月10日消息，据The Block报道，代币化资产平台Plural已与Stripe和Paradigm孵化的支付网络Tempo达成合作，将其AssetOS基础设施融资平台引入链上。双方合作将率先从阿拉斯加州政府支持的基础设施融资平台InvestNorth等项目启动。Plural表示，过去12个月已推动超过10亿美元的能源和算力基础设施项目进入市场。",
@@ -303,7 +316,7 @@
       "time": "2026-12-10T15:10:22.000Z"
     },
     {
-      "id": "panews_1796915364000_50ljm",
+      "id": "panews_1796915364000_p0oi2",
       "title": "Dune推出链上行情平台，覆盖350多个交易场所",
       "link": "https://www.panewslab.com/zh/articles/01a26080-8126-70cd-87f4-7497bbb1b79a",
       "summary": "PANews 12月10日消息，链上数据平台Dune推出公开行情平台Dune Markets，将链上现货、永续合约和预测市场数据汇集到同一页面，覆盖350多个交易场所和逾1500种数字资产。平台按标的资产归集在不同链和平台交易的股票代币、基金代币及链上衍生品，可对比价格、成交量和流动性，并查看适用的证券标识（ISIN）、发行人与托管人等资料。",
@@ -316,7 +329,7 @@
       "time": "2026-12-10T15:09:24.000Z"
     },
     {
-      "id": "panews_1796915361000_9wn9n",
+      "id": "panews_1796915361000_cy203",
       "title": "21Shares扩大8只美国现货加密ETF实物申赎渠道",
       "link": "https://www.panewslab.com/zh/articles/01a26080-789d-775c-abb7-3d2dfee3ca3c",
       "summary": "PANews 12月10日消息，21Shares宣布，符合条件的投资者可通过其认可的交易对手或授权参与者，以一个申购单位为起点，在一级市场办理旗下8只美国单一资产现货加密ETF的实物申赎，无须先将加密资产卖成现金。按12月9日的参考数据，ARKB每个申购单位为5000股、约1.7枚BTC，TETH每个申购单位为1万股、约50枚ETH。其余六只产品对应SOL、XRP、DOGE、SUI、DOT和HYP",
@@ -329,7 +342,7 @@
       "time": "2026-12-10T15:09:21.000Z"
     },
     {
-      "id": "panews_1796915304000_c92tk",
+      "id": "panews_1796915304000_xblnh",
       "title": "Chainlink推出预测市场基础设施，已接入Polymarket等",
       "link": "https://www.panewslab.com/zh/articles/01a2607f-973a-71a9-a306-54511252bddd",
       "summary": "PANews 12月10日消息，Chainlink在X平台发帖称，正式推出预测市场端到端解决方案Chainlink for Prediction Markets，可支持每月超10万个市场及数十亿美元交易量实现分钟级结算。该方案整合Market Engine与Market Generator AI以加快市场创建和结算，目前已在Polymarket、World等平台上线，其中Polymarket借此处",
@@ -342,7 +355,7 @@
       "time": "2026-12-10T15:08:24.000Z"
     },
     {
-      "id": "panews_1796914951000_q4ux7",
+      "id": "panews_1796914951000_kl2e2",
       "title": "GSR将为Kalshi的58只美股永续期货提供流动性",
       "link": "https://www.panewslab.com/zh/articles/01a2607a-33bf-7056-b183-8401e9295e0d",
       "summary": "PANews 12月10日消息，据GSR官方公告，加密做市商GSR已与Kalshi达成做市协议，为其58只在纽交所及纳斯达克上市的美股标的永续期货提供流动性。GSR自今年6月起为Kalshi永续期货市场提供流动性，本次合作将范围扩大至美股。Kalshi于11月5日推出个股永续期货。",
@@ -355,7 +368,7 @@
       "time": "2026-12-10T15:02:31.000Z"
     },
     {
-      "id": "panews_1796914716000_kiid7",
+      "id": "panews_1796914716000_rnowr",
       "title": "预测市场平台PredictStreet正寻求美国和欧盟监管机构的批准",
       "link": "https://www.panewslab.com/zh/articles/01a26076-a0d0-7245-a960-6d512343f327",
       "summary": "PANews 12月10日消息，据美国财经媒体Semafor：预测市场平台PredictStreet正寻求美国和欧盟监管机构的批准。",
@@ -368,7 +381,7 @@
       "time": "2026-12-10T14:58:36.000Z"
     },
     {
-      "id": "panews_1796914693000_n3iy6",
+      "id": "panews_1796914693000_wnb8m",
       "title": "数据：3.85亿枚XRP转入未知新地址，价值约3.1亿美元",
       "link": "https://www.panewslab.com/zh/articles/01a26076-46b8-7644-b065-b52f80a476e8",
       "summary": "PANews 12月10日消息，据Whale Alert监测，北京时间今日22:12，3.85亿枚XRP（价值约3.1亿美元）从未知钱包转入一个新激活的未知钱包。XRPSCAN链上数据显示，发送地址余额由约4亿枚降至约1472万枚XRP。两地址归属尚不明确。",
@@ -381,7 +394,7 @@
       "time": "2026-12-10T14:58:13.000Z"
     },
     {
-      "id": "panews_1796914636000_zp0b3",
+      "id": "panews_1796914636000_zqrcx",
       "title": "灰度 2027 年展望：关注 Zcash、Bittensor 及 Hyperliquid 所代表的隐私、AI 与现金流机会",
       "link": "https://www.panewslab.com/zh/articles/01a26075-67f4-771f-90a1-e47811e7de9b",
       "summary": "PANews 12月10日消息，灰度（Grayscale）发布《2027数字资产展望：未来将被代币化》。报告认为，代币化证券已经开始起飞，但真正的爆发将出现在2027年，届时将带来全天候交易、近乎即时的结算，以及更广泛地获取传统资产的渠道。灰度称，代币化可能是数十年来最重要的市场基础设施升级，并预计未来五年，代币化资产规模或增长50至100倍。 报告同时指出，尽管基本面稳健，灰度FTSE市值加权加",
@@ -394,7 +407,7 @@
       "time": "2026-12-10T14:57:16.000Z"
     },
     {
-      "id": "panews_1796913670000_8c6t9",
+      "id": "panews_1796913670000_jf8lm",
       "title": "Aptos测试网已启用抗量子账户签名，主网尚未启用",
       "link": "https://www.panewslab.com/zh/articles/01a26066-a9c2-7571-a7eb-27970ade6af5",
       "summary": "PANews 12月10日消息，Aptos官方区块浏览器显示，AIP-137引入的抗量子账户签名已在测试网（Testnet）启用，主网尚未启用。该方案采用基于哈希的SLH-DSA-SHA2-128s签名算法，测试网用户可选择切换签名方式，无须更换账户地址或转移资产。此前，该功能已在开发网（Devnet）上线。",
@@ -407,7 +420,7 @@
       "time": "2026-12-10T14:41:10.000Z"
     },
     {
-      "id": "panews_1796913421000_bbavh",
+      "id": "panews_1796913421000_14rz3",
       "title": "CoreWeave拟在佛罗里达州建192.5兆瓦AI数据中心",
       "link": "https://www.panewslab.com/zh/articles/01a26062-de64-7035-a57c-472a9654fbbb",
       "summary": "PANews 12月10日消息，据多家媒体报道，AI算力云服务商CoreWeave宣布计划在美国佛罗里达州印第安敦（Indiantown）建设一座规划容量达192.5兆瓦的人工智能数据中心园区。该项目占地约146英亩，将由Fontainebleau Digital和Warfield 18 LLC担任开发合作伙伴，CoreWeave负责未来运营，电力拟由佛罗里达电力与照明公司（FPL）提供，目前仍待",
@@ -420,7 +433,7 @@
       "time": "2026-12-10T14:37:01.000Z"
     },
     {
-      "id": "panews_1796913403000_hkj5t",
+      "id": "panews_1796913403000_cutpp",
       "title": "纳斯达克与BNY、Payward完成代币化股票结算概念验证",
       "link": "https://www.panewslab.com/zh/articles/01a26062-973d-7395-8fd2-474d7294e854",
       "summary": "PANews 12月10日消息，据纳斯达克官方公告，纳斯达克、纽约梅隆银行（BNY）与Kraken母公司Payward近日已在Canton Network测试环境完成代币化股票结算方案的概念验证，模拟资金划转、链上资产转移及对账。纳斯达克正式确认拟于2027年第二季度推出Latitude ATS平台，支持发行人主导的股票代币化交易及当日结算，尚待监管批准。此前PANews曾援引彭博社报道相关计划，",
@@ -433,7 +446,7 @@
       "time": "2026-12-10T14:36:43.000Z"
     },
     {
-      "id": "panews_1796913215000_k4o17",
+      "id": "panews_1796913215000_c3c0c",
       "title": "OpenAI与Lockheed Martin扩大企业AI及国防合作",
       "link": "https://www.panewslab.com/zh/articles/01a2605f-b752-74ea-a459-b8a61b0a8935",
       "summary": "PANews 12月10日消息，据Lockheed Martin官方公告，公司宣布扩大与OpenAI的战略合作，将在全公司范围内推广ChatGPT Desktop部署，并把OpenAI模型及Codex等工具接入软件开发、测试与工程日常工作流，同时保留人工审核与安全保障。此外，OpenAI还将借助Lockheed Martin AI中心（LAIC）的军工级基础设施，在受控环境中测试和评估前沿模型。",
@@ -446,7 +459,7 @@
       "time": "2026-12-10T14:33:35.000Z"
     },
     {
-      "id": "panews_1796913071000_1mogk",
+      "id": "panews_1796913071000_hceo7",
       "title": "Uphold推出XRP抵押借贷，支持直接借出稳定币RLUSD",
       "link": "https://www.panewslab.com/zh/articles/01a2605d-848b-76f9-b172-441cfcc02c19",
       "summary": "PANews 12月10日消息，Uphold在X平台发帖称，现已在符合条件的美国州通过Uphold移动应用推出XRP抵押借贷服务。用户无需出售持有的XRP即可直接借入Ripple发行的美元稳定币RLUSD，且无需信用审查或固定还款期限。该借贷由协议提供支持，XRP在存入前需先转换为FXRP，若抵押资产健康度下降，XRP可能被清算以偿还贷款。",
@@ -459,7 +472,7 @@
       "time": "2026-12-10T14:31:11.000Z"
     },
     {
-      "id": "panews_1796913000000_g8o37",
+      "id": "panews_1796913000000_mccbo",
       "title": "美股三大指数集体下跌，道指日内跌幅达1.26%",
       "link": "https://www.panewslab.com/zh/articles/01a2605c-729f-76d9-a9cc-d68a52f4d21e",
       "summary": "PANews 12月10日消息，据币安行情，美股三大指数盘中集体下跌，道指日内跌幅达1.26%，纳指日内跌幅达1.23%，标普500指数日内跌幅达1.06%。",
@@ -472,7 +485,7 @@
       "time": "2026-12-10T14:30:00.000Z"
     },
     {
-      "id": "panews_1796912776000_f7hzp",
+      "id": "panews_1796912776000_nr4i7",
       "title": "特朗普：（谈及英伟达CEO黄仁勋）支持总是有限度的",
       "link": "https://www.panewslab.com/zh/articles/01a26059-040c-710a-980a-69c20f76a109",
       "summary": "PANews 12月10日消息，美国总统特朗普：（谈及英伟达CEO黄仁勋）支持总是有限度的。",
@@ -485,7 +498,7 @@
       "time": "2026-12-10T14:26:16.000Z"
     },
     {
-      "id": "panews_1796912467000_0iacy",
+      "id": "panews_1796912467000_ees5k",
       "title": "特朗普：利率应该更低，对美联储加息感到失望",
       "link": "https://www.panewslab.com/zh/articles/01a26054-4c90-725d-bd20-805e4379e489",
       "summary": "PANews 12月10日消息，美国总统特朗普表示，利率应该更低，并称对利率决定“感到失望”，认为“他们这样做伤害了国家”。谈及美联储主席沃什（Kevin Warsh），特朗普称“我基本知道他会怎么做”，凯文・沃什是个好人，他（凯文・沃什）不想挑战（美联储）理事会。",
@@ -498,7 +511,7 @@
       "time": "2026-12-10T14:21:07.000Z"
     },
     {
-      "id": "panews_1796912218000_fiujv",
+      "id": "panews_1796912218000_9ulht",
       "title": "谷歌与三星联合打造AI智能眼镜今日韩美开售，对标Meta",
       "link": "https://www.panewslab.com/zh/articles/01a26050-8172-7695-b2a5-218a6628fc65",
       "summary": "PANews 12月10日消息，据韩联社及外媒报道，谷歌与三星电子联合推出的AI智能眼镜“Intelligent Eyewear”于周四（12月10日）在韩国和美国正式开售，切入此前由Meta占据主导地位的AI眼镜市场。该产品基于Android XR平台并集成Google Gemini，采用无屏幕音频交互设计，配备1200万像素摄像头和开放式扬声器，单次续航约9小时、配合充电盒总续航达72小时，并",
@@ -511,7 +524,7 @@
       "time": "2026-12-10T14:16:58.000Z"
     },
     {
-      "id": "panews_1796911905000_wcm12",
+      "id": "panews_1796911905000_h1gs6",
       "title": "Clear Street获选为纽交所代币化股票平台清算商，将采用Avalanche结算",
       "link": "https://www.panewslab.com/zh/articles/01a2604b-bc80-71d6-8613-01a414f34a7b",
       "summary": "PANews 12月10日消息，据The Block报道，Clear Street已获选成为纽约证券交易所（NYSE）旗下拟推出代币化股票交易平台NYSE Digital ATS的清算经纪商（拟由Archipelago Trading Services运营，尚待相关审批推进）。Clear Street将利用基于Avalanche的结算账本，在买卖双方之间即时结算代币化股票与稳定币交易，并支持全天候",
@@ -524,7 +537,7 @@
       "time": "2026-12-10T14:11:45.000Z"
     },
     {
-      "id": "panews_1796911865000_jfars",
+      "id": "panews_1796911865000_haa6v",
       "title": "谷歌DeepMind推出AI模型AlphaFold Kinome",
       "link": "https://www.panewslab.com/zh/articles/01a2604b-1ee5-7342-9317-63b20554718e",
       "summary": "PANews 12月10日消息，谷歌DeepMind在X平台发帖称，已推出AI模型AlphaFold Kinome，用于预测细胞如何处理信号，向构建虚拟细胞迈出一步。该模型可对全长蛋白质进行3D建模，表现优于多肽实验室测试，并将激酶搜索范围缩小近3倍。此外，谷歌DeepMind将联合EMBL-EBI在AlphaFold数据库发布6个物种的预测数据，并推出面向Antigravity的新工具，帮助AI",
@@ -535,19 +548,6 @@
       "color": "#2f6bf5",
       "ts": 1796911865000,
       "time": "2026-12-10T14:11:05.000Z"
-    },
-    {
-      "id": "panews_1796911680000_ps5ao",
-      "title": "《时代》2026 年度人物 Dario Amodei：缔造 1.5 万亿美元史上最大 IPO，一边警告人类灭绝一边狂踩油门",
-      "link": "https://www.panewslab.com/zh/articles/01a26035-6464-7325-a1d9-c9c43821307a",
-      "summary": "《TIME》杂志2026年度人物授予Anthropic CEO Dario Amodei：Anthropic 11月19日以1.5万亿美元估值登陆纳斯达克，创史上最大IPO。他一边警告AI灭绝风险，一边推进超级智能竞赛。",
-      "image": "https://uploads.panewslab.com/1b853055-4940-4ad6-9a0d-502cac8a9903",
-      "source": "PA快讯",
-      "sourceKey": "panews",
-      "lang": "zh",
-      "color": "#2f6bf5",
-      "ts": 1796911680000,
-      "time": "2026-12-10T14:08:00.000Z"
     }
   ]
 }
