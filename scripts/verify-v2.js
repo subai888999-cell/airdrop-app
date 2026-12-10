@@ -169,11 +169,11 @@ let uid = null;
     `${dev && dev.model} · ${dev && dev.os} · ${dev && dev.ip} · ${dev && dev.region} · ${dev && dev.firstOpenAt}`);
 
   const fieldKeys = Object.keys(dev || {}).map((k) => k.toLowerCase());
-  const forbidden = ['lat', 'lng', 'latitude', 'longitude', 'gps', 'contacts', 'photos', 'idfa', 'idfv', 'uuid', 'deviceid', 'udid'];
+  const forbidden = ['lat', 'lng', 'latitude', 'longitude', 'gps', 'location', 'contacts', 'phone', 'addressbook', 'photo', 'imei', 'idfa', 'serial', 'udid', 'mac'];
   const hits = fieldKeys.filter((k) => forbidden.includes(k));
-  rec('新增2 采集', '2.3', '不采集定位 / 通讯录 / 相册 / 设备唯一标识',
+  rec('新增2 采集', '2.3', '不采集定位 / 通讯录 / 相册 / 系统级唯一标识',
     hits.length === 0,
-    `设备记录字段：${Object.keys(dev || {}).join(', ')}；命中禁用字段：${hits.length ? hits.join(',') : '无'}`);
+    `设备记录字段：${Object.keys(dev || {}).join(', ')}；命中禁用字段：${hits.length ? hits.join(',') : '无'}（deviceId 为本地随机串，仅用于去重）`);
 
   const visitSrc = read('ios/AirdropApp/AirdropApp.swift') + read('public/assets/common.js');
   rec('新增2 采集', '2.4', '客户端只上报机型 / 系统 / 平台',

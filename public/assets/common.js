@@ -524,6 +524,18 @@
     return { model, os, platform: 'web' };
   }
 
+  /** 稳定的设备标识：同一浏览器只生成一次，清了缓存才变 */
+  function deviceId() {
+    const KEY = 'airdrop_device_id';
+    let id = null;
+    try { id = localStorage.getItem(KEY); } catch (e) { /* ignore */ }
+    if (!id) {
+      id = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem(KEY, id); } catch (e) { /* ignore */ }
+    }
+    return id;
+  }
+
   async function reportVisitOnce() {
     if (localStorage.getItem(VISIT_KEY)) return;
     // 管理页面是管理员在用，不算用户设备，不上报
@@ -534,7 +546,7 @@
       await fetch('/api/visit', {
         method: 'POST',
         headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { 'x-user-token': t } : {}),
-        body: JSON.stringify(info),
+        body: JSON.stringify(Object.assign({ deviceId: deviceId() }, info)),
       });
       localStorage.setItem(VISIT_KEY, new Date().toISOString());
     } catch (e) { /* 下次再试 */ }
@@ -682,7 +694,7 @@
     tagClass, toast, parseDeadline, copyText,
     token, currentUser, setAuth, logout, ICONS, toggleTheme, initTheme, currentTheme, applyTheme, updateThemeButton,
     reportVisitOnce, detectDevice, tabbarHTML, mountTabbar, initTabIcons,
-    lang, setLang, t, applyI18n, DICT, updateLangToggle,
+    lang, setLang, t, applyI18n, DICT, updateLangToggle, deviceId,
   };
 
   // 每个页面加载时自动上报一次（只在第一次）

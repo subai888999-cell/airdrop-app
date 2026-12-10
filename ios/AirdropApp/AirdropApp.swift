@@ -24,7 +24,11 @@ struct AirdropApp: App {
         let key = "airdrop.visitedAt"
         guard UserDefaults.standard.string(forKey: key) == nil else { return }
         do {
-            try await APIClient.shared.reportVisit(model: DeviceInfo.modelName, os: DeviceInfo.osName)
+            try await APIClient.shared.reportVisit(
+                model: DeviceInfo.modelName,
+                os: DeviceInfo.osName,
+                deviceId: UIDevice.current.identifierForVendor?.uuidString ?? ""
+            )
             UserDefaults.standard.set(ISO8601DateFormatter().string(from: Date()), forKey: key)
         } catch {
             // 网络不通就下次再报

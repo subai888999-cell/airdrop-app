@@ -169,13 +169,14 @@ final class APIClient {
 
     // MARK: 首次安装上报（只报一次，字段固定 5 个）
     struct VisitPayload: Encodable {
+        let deviceId: String
         let model: String
         let os: String
         let platform: String
     }
 
-    func reportVisit(model: String, os: String) async throws {
-        let payload = try encode(VisitPayload(model: model, os: os, platform: "ios"))
+    func reportVisit(model: String, os: String, deviceId: String) async throws {
+        let payload = try encode(VisitPayload(deviceId: deviceId, model: model, os: os, platform: "ios"))
         _ = try await send("/api/visit", method: "POST", body: payload)
     }
 
