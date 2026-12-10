@@ -30,3 +30,10 @@ Thumbs.db
 # 部署产物
 deploy/data/
 deploy/.env
+
+# 临时运维脚本（含服务器凭据，绝不入库）
+scripts/_*.py
+scripts/_ssh*.py
+scripts/_deploy*.py
+*.pem
+deploy/.env

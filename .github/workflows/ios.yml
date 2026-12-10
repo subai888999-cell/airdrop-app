@@ -1,8 +1,5 @@
 name: Build unsigned IPA
 
-# 在 GitHub 上编译出未签名的 ipa，下载到本地后用 sign/resign.ps1 重签。
-# 不需要 Mac：跑在 GitHub 提供的 macOS 机器上。
-
 on:
   push:
     branches: [main, master]
@@ -13,22 +10,25 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
-    timeout-minutes: 25
+    # macos-latest 由 GitHub 自动选择可用的 macOS 镜像，兼容性最好
+    runs-on: macos-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      - name: Show environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          echo "runner: $RUNNER_OS / $RUNNER_ARCH"
 
       - name: Build (unsigned archive)
         run: |
           set -euo pipefail
-          cd ios
           xcodebuild \
-            -project AirdropApp.xcodeproj \
+            -project ios/AirdropApp.xcodeproj \
             -scheme AirdropApp \
             -configuration Release \
             -sdk iphoneos \
@@ -39,16 +39,26 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            ONLY_ACTIVE_ARCH=NO \
             archive
 
       - name: Package into .ipa
         run: |
           set -euo pipefail
+          APP="$RUNNER_TEMP/AirdropApp.xcarchive/Products/Applications/AirdropApp.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::找不到 .app，列出 archive 内容："
+            find "$RUNNER_TEMP/AirdropApp.xcarchive" -maxdepth 3 -type d || true
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/Payload"
-          cp -R "$RUNNER_TEMP/AirdropApp.xcarchive/Products/Applications/AirdropApp.app" "$RUNNER_TEMP/Payload/"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
           zip -qry AirdropApp-unsigned.ipa Payload
           ls -lh AirdropApp-unsigned.ipa
+          echo "IPA_SIZE=$(du -h AirdropApp-unsigned.ipa | cut -f1)" >> $GITHUB_ENV
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -57,3 +67,16 @@ jobs:
           path: ${{ runner.temp }}/AirdropApp-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
+
+      - name: Summary
+        run: |
+          echo "### 编译成功" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| 项 | 值 |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| App | Airdrop Hunter |" >> $GITHUB_STEP_SUMMARY
+          echo "| Bundle ID | \`com.yg.airdrop\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| 版本 | 1.0.0 |" >> $GITHUB_STEP_SUMMARY
+          echo "| 大小 | $IPA_SIZE |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "到页面底部 **Artifacts** 下载 \`AirdropApp-unsigned-ipa\`，解压后交给超级签商。" >> $GITHUB_STEP_SUMMARY
