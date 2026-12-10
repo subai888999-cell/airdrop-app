@@ -1,0 +1,84 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build AirdropApp
+    runs-on: macos-14
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/AirdropApp.xcodeproj \
+            -scheme AirdropApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            | xcpretty || xcodebuild \
+            -project ios/AirdropApp.xcodeproj \
+            -scheme AirdropApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ARCHS=arm64
+
+      - name: Package IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/AirdropApp.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::找不到编译产物 $APP_PATH"
+            ls -R build/Build/Products || true
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry AirdropApp-unsigned.ipa Payload
+          echo "IPA 大小：$(du -h AirdropApp-unsigned.ipa | cut -f1)"
+          ls -lh AirdropApp-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: AirdropApp-unsigned-ipa
+          path: AirdropApp-unsigned.ipa
+          retention-days: 30
+
+      - name: Summary
+        run: |
+          echo "### 编译完成" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Bundle ID: \`com.yg.airdrop\`" >> $GITHUB_STEP_SUMMARY
+          echo "- 版本: 1.0.0" >> $GITHUB_STEP_SUMMARY
+          echo "- 产物: \`AirdropApp-unsigned.ipa\`（未签名）" >> $GITHUB_STEP_SUMMARY
+          echo "- 架构: arm64（真机），不支持模拟器" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "下载 Artifact 后上传到超级签平台签名即可安装。" >> $GITHUB_STEP_SUMMARY

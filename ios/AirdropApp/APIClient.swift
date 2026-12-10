@@ -38,7 +38,7 @@ final class APIClient {
 
     /// 服务器地址，默认本机（真机调试请在 App 设置里改成电脑/服务器 IP）
     var baseURLString: String {
-        get { defaults.string(forKey: Self.serverKey) ?? "http://127.0.0.1:5178" }
+        get { defaults.string(forKey: Self.serverKey) ?? "http://45.32.60.201:5178" }
         set { defaults.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: Self.serverKey) }
     }
 
