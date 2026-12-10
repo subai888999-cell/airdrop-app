@@ -8,9 +8,11 @@ on:
       - ".github/workflows/ios.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write      # 需要写权限来创建 Release
+
 jobs:
   build:
-    # macos-latest 由 GitHub 自动选择可用的 macOS 镜像，兼容性最好
     runs-on: macos-latest
     timeout-minutes: 30
 
@@ -49,7 +51,7 @@ jobs:
           set -euo pipefail
           APP="$RUNNER_TEMP/AirdropApp.xcarchive/Products/Applications/AirdropApp.app"
           if [ ! -d "$APP" ]; then
-            echo "::error::找不到 .app，列出 archive 内容："
+            echo "::error::找不到 .app"
             find "$RUNNER_TEMP/AirdropApp.xcarchive" -maxdepth 3 -type d || true
             exit 1
           fi
@@ -59,6 +61,7 @@ jobs:
           zip -qry AirdropApp-unsigned.ipa Payload
           ls -lh AirdropApp-unsigned.ipa
           echo "IPA_SIZE=$(du -h AirdropApp-unsigned.ipa | cut -f1)" >> $GITHUB_ENV
+          echo "BUILD_NUM=${{ github.run_number }}" >> $GITHUB_ENV
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -68,15 +71,46 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # 自动发 Release：IPA 可匿名直接下载，方便发给超级签商
+      - name: Publish Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Airdrop Hunter build ${{ github.run_number }}
+          body: |
+            **未签名 IPA**（用于超级签）
+
+            | 项 | 值 |
+            |---|---|
+            | App 名称 | Airdrop Hunter |
+            | Bundle ID | `com.yg.airdrop` |
+            | 版本 | 1.0.0 |
+            | 大小 | ${{ env.IPA_SIZE }} |
+            | 最低系统 | iOS 16.0 |
+
+            下载下方的 `AirdropApp-unsigned.ipa`，上传到超级签平台签名后即可安装。
+          files: ${{ runner.temp }}/AirdropApp-unsigned.ipa
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Summary
         run: |
-          echo "### 编译成功" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| 项 | 值 |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| App | Airdrop Hunter |" >> $GITHUB_STEP_SUMMARY
-          echo "| Bundle ID | \`com.yg.airdrop\` |" >> $GITHUB_STEP_SUMMARY
-          echo "| 版本 | 1.0.0 |" >> $GITHUB_STEP_SUMMARY
-          echo "| 大小 | $IPA_SIZE |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "到页面底部 **Artifacts** 下载 \`AirdropApp-unsigned-ipa\`，解压后交给超级签商。" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "### 编译成功"
+            echo ""
+            echo "| 项 | 值 |"
+            echo "|---|---|"
+            echo "| App | Airdrop Hunter |"
+            echo "| Bundle ID | \`com.yg.airdrop\` |"
+            echo "| 版本 | 1.0.0 |"
+            echo "| 大小 | $IPA_SIZE |"
+            echo "| 构建号 | $BUILD_NUM |"
+            echo ""
+            echo "**下载方式**"
+            echo ""
+            echo "1. 本页底部 Artifacts → \`AirdropApp-unsigned-ipa\`"
+            echo "2. 或直接访问 [Releases](https://github.com/${{ github.repository }}/releases/latest) 下载"
+          } >> $GITHUB_STEP_SUMMARY
