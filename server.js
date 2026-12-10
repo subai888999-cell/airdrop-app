@@ -203,7 +203,8 @@ function dedupeDevices(db) {
   let removed = 0;
 
   for (const d of db.devices) {
-    const key = d.fingerprint || (d.ip + '|' + d.model + '|' + d.os);
+    // 历史数据没有 fingerprint 时，用 IP + 机型 合并（忽略系统版本差异）
+    const key = d.fingerprint || (d.ip + '|' + d.model);
     const hit = byKey.get(key);
     if (!hit) {
       d.fingerprint = key;
